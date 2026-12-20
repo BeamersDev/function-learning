@@ -1,0 +1,57 @@
+# 函数 · 从图像到数分
+
+交互式「函数」课程页面 —— 从函数的图像直觉一路走到数学分析入门。
+
+React 19 + TypeScript + Vite，单文件打包（`vite-plugin-singlefile`），KaTeX 数学公式，Canvas 交互图。
+
+## 内容
+
+30 节，4 部分：
+
+| 部分 | 节数 | 内容 |
+|---|---|---|
+| 一 · 函数基础 | 8 | 函数概念 · 表示法 · 定义域与值域 · 单调性 · 奇偶性 · 周期性 · 有界性 · 反函数与复合函数 |
+| 二 · 初等函数族 | 8 | 一次 · 二次 · 幂 · 指数 · 对数 · 三角 · 反三角 · 双曲 |
+| 三 · 数分衔接 | 9 | 极限与 ε-δ 直观 · 连续与间断点 · 导数与切线 · 单调性/极值/中值定理 · 二阶导数与凹凸 · 渐近线与函数作图 · 泰勒展开与近似 · 积分与面积（微积分基本定理）· 简单级数与收敛 |
+| 四 · 超越与微积分 | 5 | 求导法则与导数表 · 不定积分与换元法 · 定积分的性质与应用 · 超越函数与超越方程 · 增长速率比较 |
+
+每节包含：讲解正文与公式（KaTeX）、Canvas 交互图（参数可拖）、可点开答案的小测。
+
+## 结构
+
+```
+index.html                 Vite 入口（深色主题内联脚本）
+src/main.tsx               BrowserRouter(basename = /functions) + KaTeX CSS
+src/App.tsx                路由：/ 与 /:sectionId → SectionPage
+src/components/Layout.tsx  侧栏（返回 study 首页 · 课程名 · 进度 · TOC · 清除进度）+ 移动端抽屉 + 主题按钮
+src/pages/SectionPage.tsx  节标题 .sec-head + dangerouslySetInnerHTML 正文 + init + pager
+src/engine.ts              绘图 / 滑块 / 小测绑定 / KaTeX 渲染 / 进度存储（原单文件版引擎）
+src/content/sections.ts    30 节内容（html 字符串 + canvas init）
+src/index.css              纸墨配色（浅/深）与全部版式
+scripts/inline-favicon.mjs 构建后把 favicon 内联成 data URI
+```
+
+## 功能
+
+- 路径路由 `/functions/<chapter>-<section>`（如 `/functions/3-8`），兼容旧 `#/3-8` hash 链接
+- 章节 TOC 分组、上一节 / 下一节、左右方向键翻节、移动端目录抽屉
+- 学习进度存 localStorage（`functions-course-progress-v1`）
+- 浅色 / 深色主题（`data-theme` + `study-theme`），canvas 随主题重画
+- 响应式布局，键盘焦点样式，respect `prefers-reduced-motion`
+- 草稿纸视觉：纸色 `#eef2ec` / 墨色 `#17251f` / 高亮黄 `#f1d84a`
+
+## 本地开发
+
+```bash
+npm install
+npm run dev      # http://localhost:5173/functions/1-1
+npm run build    # → dist/index.html（单文件，自包含）
+```
+
+构建产物 `dist/index.html` 为自包含单文件，挂到静态服务器 `/functions/` 即可；GitHub Pages 由 `.github/workflows/deploy.yml` 自动部署：
+
+线上版本：<https://beamersdev.github.io/function-learning/>
+
+## License
+
+MIT

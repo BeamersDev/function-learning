@@ -1,0 +1,2102 @@
+// @ts-nocheck
+/* ============================================================
+   30 节课程内容（讲解 HTML + canvas 可视化 init + 小测），
+   从原单文件 functions.html 原样迁移，未重写内容。
+   ============================================================ */
+import { addSection, fmt, num, buildViz, sliderRow, addSlider, addTabs, __c, __rgba } from '../engine';
+
+/* ============================================================
+   Part 1 —— 函数基础
+   ============================================================ */
+
+/* 1.1 函数的概念 */
+addSection({
+  id: '1-1', part: '一 · 函数基础', title: '函数的概念',
+  html: `
+<p>把一个数 <span class="m">x</span> 送进一台机器，它按固定规则吐出唯一的一个数 <span class="m">y</span>，这台机器就叫<strong>函数</strong>。记作 <span class="m">y = f(x)</span>，其中 <span class="m">x</span> 是输入（自变量），<span class="m">y</span> 是输出（因变量）。</p>
+<div class="eq"><span class="tex" data-tex="y = f(x),\\quad x \\in D"></span> <span class="tag">D 为定义域</span></div>
+<p>两个要点值得反复确认：</p>
+<ul>
+  <li><strong>每个输入只能对应一个输出。</strong>同一根竖线 <span class="m">x = a</span> 与图像最多交一次，这就是「竖线检验」。</li>
+  <li><strong>不同的输入可以给出相同的输出。</strong><span class="m">f(x) = x²</span> 时 <span class="m">f(2) = f(−2) = 4</span>，函数并不要求「一对一」。</li>
+</ul>
+<p>所有输入的集合叫<strong>定义域</strong>，所有实际输出的集合叫<strong>值域</strong>。下面是一条抛物线，拖动 <span class="m">x</span> 看输入怎样决定输出。</p>
+<div class="viz" data-viz="concept"></div>
+<h3>用「机器」的眼光读符号</h3>
+<p><span class="m">f(a)</span> 的意思是「把 <span class="m">a</span> 放进 <span class="m">f</span> 里」，不是 <span class="m">f</span> 乘 <span class="m">a</span>。同理 <span class="m">f(x + 1)</span> 是把整个 <span class="m">x + 1</span> 当作新的输入，换掉公式里每一处 <span class="m">x</span>。这是后面讨论复合函数与图像平移的基础。</p>
+<div class="note"><b>别混淆：</b><span class="m">f(x)</span> 是函数值；<span class="m">f</span> 是规则本身。说「求 <span class="m">f(x)</span> 的定义域」时，问的是哪些 <span class="m">x</span> 能让这台机器正常运转。</div>
+<h3>例题</h3>
+<div class="example">
+  <span class="label">例 1</span>
+  已知 <span class="m">f(x) = x² − 2x</span>，求 <span class="m">f(3)</span> 与 <span class="m">f(a + 1)</span>。
+  <br><button class="reveal" type="button" data-target="a11" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a11">
+    <p><span class="m">f(3) = 3² − 2×3 = 9 − 6 = 3</span>。</p>
+    <p><span class="m">f(a + 1) = (a + 1)² − 2(a + 1) = a² + 2a + 1 − 2a − 2 = a² − 1</span>。注意是把整个 <span class="m">a + 1</span> 代入。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="x = y² 中一个 x（比如 4）对应 y = ±2 两个输出，不满足「一个输入只有一个输出」，所以它不是 y 关于 x 的函数。">
+  <p class="q"><span class="mark">小测</span>下列关系中，哪一个<strong>不是</strong> <span class="m">x</span> 的函数？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">y = x²</span></button>
+    <button type="button" data-ok="1"><span class="m">x = y²</span></button>
+    <button type="button" data-ok="0"><span class="m">y = √x</span>（<span class="m">x ≥ 0</span>）</button>
+    <button type="button" data-ok="0"><span class="m">y = |x|</span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="concept"]'), { xmin: -1.5, xmax: 4.5, ymin: -3.5, ymax: 5 });
+    var p = v.plot;
+    var f = function(x){ return 0.5 * x * x - 1.8 * x + 1; };
+    var state = { x: 1 };
+    var row = sliderRow(v.ctrl);
+    var s = addSlider(row, { label: '输入 x', min: -1, max: 4, step: 0.05, value: 1, onInput: function(x){ state.x = x; draw(); } });
+    function draw(){
+      p.setDraw(function(){
+        p.curve(f, { color: __c('--curve','#2f6b4f'), width: 2.2 });
+        p.vline(state.x, { color: 'rgba(23,37,31,.45)' });
+        var y = f(state.x);
+        p.seg(state.x, 0, state.x, y, { color: '#a04b2c', dash: [4, 4] });
+        p.seg(0, y, state.x, y, { color: '#a04b2c', dash: [4, 4] });
+        p.dot(state.x, 0, { color: __c('--ink','#17251f'), r: 3 });
+        p.dot(0, y, { color: __c('--ink','#17251f'), r: 3 });
+        p.dot(state.x, y, { color: '#a04b2c', r: 5 });
+        p.text(state.x, y, ' (x, f(x))', { color: '#a04b2c', dx: 6, dy: -8 });
+        p.text(state.x, -0.35, 'x', { color: __c('--ink','#17251f'), align: 'center', dy: -10, italic: true });
+        v.read.textContent = 'x = ' + num(state.x) + '   f(x) = ' + num(y);
+      });
+    }
+    draw();
+  }
+});
+
+/* 1.2 函数的表示法 */
+addSection({
+  id: '1-2', part: '一 · 函数基础', title: '函数的表示法',
+  html: `
+<p>同一个函数可以有很多种「说法」，常见的有四种：</p>
+<ul>
+  <li><strong>解析式</strong>：直接写公式，例如 <span class="m">f(x) = x²</span>，便于计算和求导。</li>
+  <li><strong>图像</strong>：把全部点 <span class="m">(x, f(x))</span> 画出来，便于看形状、单调和极值。</li>
+  <li><strong>表格</strong>：列出一批输入输出，便于查数据、找规律。</li>
+  <li><strong>分段函数</strong>：不同的 <span class="m">x</span> 区间用不同的规则，是一个函数而不是几个函数。</li>
+</ul>
+<p>下面这个分段函数在 <span class="m">x = 0</span> 处换了规则：左边是直线 <span class="m">2x + 1</span>，右边是抛物线 <span class="m">x²</span>。拖动 <span class="m">x</span> 看它落在哪一支上。</p>
+<div class="viz" data-viz="piece"></div>
+<h3>注意端点</h3>
+<p>分段函数在分界点处要看清楚「取不取得到」：实心点表示包含，空心圈表示不包含。写定义域时要把每一段的范围完整列出。</p>
+<div class="eq"><span class="tex" data-tex="f(x) = \\begin{cases} 2x+1, &amp; x&lt;0 \\\\ x^2, &amp; x\\ge 0 \\end{cases}"></span></div>
+<p>此时 <span class="m">f(−1) = −1</span>，<span class="m">f(0) = 0</span>，<span class="m">f(2) = 4</span>。这种「在 <span class="m">0</span> 处有一个缺口」的分段函数，后面讲极限和间断点时还会再用到。</p>
+<div class="quiz" data-explain="f(−1) 用左支 2(−1)+1 = −1；f(2) 用右支 2² = 4；两者相加为 3。">
+  <p class="q"><span class="mark">小测</span>对上面的分段函数，<span class="m">f(−1) + f(2)</span> 等于多少？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">1</button>
+    <button type="button" data-ok="1">3</button>
+    <button type="button" data-ok="0">4</button>
+    <button type="button" data-ok="0">5</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="piece"]'), { xmin: -3.2, xmax: 3.2, ymin: -2.5, ymax: 5.5 });
+    var p = v.plot;
+    var f = function(x){ return x < 0 ? 2 * x + 1 : x * x; };
+    var state = { x: 1 };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '输入 x', min: -2.6, max: 2.6, step: 0.05, value: 1, onInput: function(x){ state.x = x; draw(); } });
+    function draw(){
+      p.setDraw(function(){
+        p.curve(f, { a: -3.2, b: 0, color: __c('--curve','#2f6b4f'), width: 2.2 });
+        p.curve(f, { a: 0, b: 3.2, color: '#3a5f8a', width: 2.2 });
+        p.dot(0, 1, { open: true, color: __c('--curve','#2f6b4f'), r: 4 });
+        p.dot(0, 0, { color: '#3a5f8a', r: 4 });
+        p.vline(state.x, { color: __rgba('--ink',.4) });
+        var y = f(state.x);
+        var c = state.x < 0 ? __c('--curve','#2f6b4f') : '#3a5f8a';
+        p.seg(state.x, 0, state.x, y, { color: '#a04b2c', dash: [4, 4] });
+        p.seg(0, y, state.x, y, { color: '#a04b2c', dash: [4, 4] });
+        p.dot(state.x, y, { color: '#a04b2c', r: 5 });
+        var branch = state.x < 0 ? '左支 2x + 1' : '右支 x²';
+        v.read.textContent = 'x = ' + num(state.x) + '   f(x) = ' + num(y) + '   ' + branch;
+      });
+    }
+    draw();
+  }
+});
+
+/* 1.3 定义域与值域 */
+addSection({
+  id: '1-3', part: '一 · 函数基础', title: '定义域与值域',
+  html: `
+<p><strong>定义域</strong>是函数能接受的全部输入；<strong>值域</strong>是全部输出组成的集合。求定义域，就是检查表达式里哪些运算会「出问题」：</p>
+<ul>
+  <li>分母不能为 <span class="m">0</span>：<span class="m">1/(x − a)</span> 要求 <span class="m">x ≠ a</span>。</li>
+  <li>偶次根号内非负：<span class="m">√(x − a)</span> 要求 <span class="m">x ≥ a</span>。</li>
+  <li>对数的真数必须为正：<span class="m">ln(x − a)</span> 要求 <span class="m">x &gt; a</span>。</li>
+</ul>
+<p>切换函数类型、拖动 <span class="m">a</span>，黄色带标出定义域在 <span class="m">x</span> 轴上的位置，绿色带标出值域在 <span class="m">y</span> 轴上的位置。</p>
+<div class="viz" data-viz="dom"></div>
+<h3>值域怎么想</h3>
+<p>值域往往要结合图像或单调性来看。比如 <span class="m">y = (x − a)²</span> 的最小值是 <span class="m">0</span>，而且随着 <span class="m">|x − a|</span> 变大可以无限上升，所以值域是 <span class="m">[0, +∞)</span>；而 <span class="m">y = 1/(x − a)</span> 可以取到除 <span class="m">0</span> 以外的一切实数，值域是 <span class="m">(−∞, 0) ∪ (0, +∞)</span>。</p>
+<div class="note"><b>口诀：</b>定义域看「输入限制」（横向），值域看「输出范围」（纵向）。求定义域是解不等式，求值域常常要画图或配方。</div>
+<div class="example">
+  <span class="label">例 2</span>
+  求 <span class="m">f(x) = √(x − 1) + 1/(x − 3)</span> 的定义域。
+  <br><button class="reveal" type="button" data-target="a13" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a13">
+    <p>根号要求 <span class="m">x − 1 ≥ 0</span>，即 <span class="m">x ≥ 1</span>；分母要求 <span class="m">x − 3 ≠ 0</span>，即 <span class="m">x ≠ 3</span>。两个条件同时满足：</p>
+    <p><span class="m">[1, 3) ∪ (3, +∞)</span>。注意 <span class="m">3</span> 要挖掉，写成区间时用小括号。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="真数必须严格大于 0，所以 x − a > 0，即 x > a；a 本身取不到，定义域是开区间。">
+  <p class="q"><span class="mark">小测</span><span class="m">f(x) = ln(x − a)</span> 的定义域是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">x ≥ a</span></button>
+    <button type="button" data-ok="1"><span class="m">x &gt; a</span></button>
+    <button type="button" data-ok="0"><span class="m">x ≠ a</span></button>
+    <button type="button" data-ok="0"><span class="m">全体实数</span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="dom"]'), { xmin: -4, xmax: 6, ymin: -4, ymax: 7 });
+    var p = v.plot;
+    var state = { type: 'sqrt', a: 1 };
+    var tabs = addTabs(v.ctrl, [
+      { label: '√(x − a)', value: 'sqrt' },
+      { label: '1/(x − a)', value: 'inv' },
+      { label: 'ln(x − a)', value: 'log' },
+      { label: '(x − a)²', value: 'sq' }
+    ], 0, function(val){ state.type = val; draw(); });
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '平移 a', min: -2, max: 3, step: 0.25, value: 1, onInput: function(a){ state.a = a; draw(); } });
+    function draw(){
+      var a = state.a, t = state.type;
+      var f, domTxt, rngTxt, domA, domB, rngA, rngB, openA, openB;
+      var domOpen = false;
+      if (t === 'sqrt'){ f = function(x){ return x >= a ? Math.sqrt(x - a) : NaN; }; domA = a; domB = 6; rngA = 0; rngB = 7; domTxt = 'x ≥ ' + num(a); rngTxt = 'y ≥ 0'; }
+      else if (t === 'inv'){ f = function(x){ return x === a ? NaN : 1 / (x - a); }; domA = -4; domB = 6; rngA = -4; rngB = 7; domTxt = 'x ≠ ' + num(a); rngTxt = 'y ≠ 0'; }
+      else if (t === 'log'){ f = function(x){ return x > a ? Math.log(x - a) : NaN; }; domA = a; domB = 6; rngA = -4; rngB = 7; domTxt = 'x > ' + num(a); rngTxt = '全体实数'; }
+      else { f = function(x){ var u = x - a; return u * u; }; domA = -4; domB = 6; rngA = 0; rngB = 7; domTxt = '全体实数'; rngTxt = 'y ≥ 0'; }
+      p.setDraw(function(){
+        p.bandX(domA, domB, { color: __c('--accent','#f1d84a'), alpha: .26 });
+        if (t === 'sqrt' || t === 'log') p.vline(a, { color: colorEdge(t), dash: t === 'log' ? [2, 3] : [], width: 1.4 });
+        if (t === 'inv'){
+          p.vline(a, { color: '#a04b2c', dash: [5, 4], width: 1.4 });
+          p.hline(0, { color: __c('--curve','#2f6b4f'), dash: [5, 4], width: 1.4 });
+        }
+        if (t === 'inv'){
+          p.bandY(0.02, 7, { color: __c('--curve','#2f6b4f'), alpha: .12 });
+          p.bandY(-4, -0.02, { color: __c('--curve','#2f6b4f'), alpha: .12 });
+        } else if (t === 'log'){
+          p.bandY(-4, 7, { color: __c('--curve','#2f6b4f'), alpha: .08 });
+        } else {
+          p.bandY(rngA, rngB, { color: __c('--curve','#2f6b4f'), alpha: .12 });
+        }
+        p.curve(f, { color: __c('--curve','#2f6b4f'), width: 2.2 });
+        if (t === 'sqrt' || t === 'log') p.dot(a, 0, { open: true, color: '#a04b2c', r: 4 });
+        v.read.textContent = '定义域： ' + domTxt + '      值域： ' + rngTxt;
+      });
+    }
+    function colorEdge(t){ return t === 'log' ? '#a04b2c' : __c('--ink','#17251f'); }
+    draw();
+  }
+});
+
+/* 1.4 单调性 */
+addSection({
+  id: '1-4', part: '一 · 函数基础', title: '单调性',
+  html: `
+<p>在区间 <span class="m">I</span> 上，若 <span class="m">x₁ &lt; x₂</span> 总有 <span class="m">f(x₁) ≤ f(x₂)</span>，称 <span class="m">f</span> 在 <span class="m">I</span> 上<strong>单调递增</strong>；若总有 <span class="m">f(x₁) ≥ f(x₂)</span>，称<strong>单调递减</strong>。直观地说：沿 <span class="m">x</span> 轴从左往右走，曲线只上不下（或只下不上）。</p>
+<div class="eq"><span class="tex" data-tex="x_1 &lt; x_2 \\implies f(x_1) &lt; f(x_2)"></span> <span class="tag">严格递增</span></div>
+<p>任取区间上的两点 <span class="m">a &lt; b</span>，它们连线的斜率</p>
+<div class="eq"><span class="tex" data-tex="\\frac{f(b)-f(a)}{b-a}"></span> <span class="tag">平均变化率</span></div>
+<p>正号意味着区间内「整体向上」，负号意味着「整体向下」。拖动 <span class="m">a</span>、<span class="m">b</span> 选一段区间，看它是不是单调的。</p>
+<div class="viz" data-viz="mono"></div>
+<h3>单调性常犯错的地方</h3>
+<ul>
+  <li>单调性是<strong>区间性质</strong>，必须说清楚「在哪个区间上」。像 <span class="m">y = 1/x</span> 在 <span class="m">(−∞, 0)</span> 和 <span class="m">(0, +∞)</span> 上都递减，但不能说它在整条定义域上递减（跨过 0 时反而跳上去）。</li>
+  <li>图像有一段向上、有一段向下，就叫「非单调」，不能说「不单调」等于「没有单调区间」。</li>
+</ul>
+<div class="quiz" data-explain="平均变化率为负只说明 b 点比 a 点低；若区间内曲线先降后升，整体平均变化率仍可能为负，但函数并不单调递减。用导数或图像检查每一段才可靠。">
+  <p class="q"><span class="mark">小测</span>若 <span class="m">f(b) &lt; f(a)</span>（<span class="m">a &lt; b</span>），能否断定 <span class="m">f</span> 在 <span class="m">[a, b]</span> 上单调递减？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">能，因为终点比起点低</button>
+    <button type="button" data-ok="1">不能，区间内可能先升后降</button>
+    <button type="button" data-ok="0">能，平均变化率为负</button>
+    <button type="button" data-ok="0">不能，必须 f(b) &gt; f(a) 才递减</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="mono"]'), { xmin: -3.2, xmax: 3.2, ymin: -4.5, ymax: 4.5 });
+    var p = v.plot;
+    var state = { type: 'cubic', a: -1.2, b: 2 };
+    var tabs = addTabs(v.ctrl, [
+      { label: 'x³/3 − x', value: 'cubic' },
+      { label: 'x²', value: 'sq' },
+      { label: 'x³', value: 'cube' }
+    ], 0, function(val){ state.type = val; draw(); });
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '左端点 a', min: -3, max: 3, step: 0.1, value: -1.2, onInput: function(x){ state.a = x; draw(); } });
+    addSlider(row, { label: '右端点 b', min: -3, max: 3, step: 0.1, value: 2, onInput: function(x){ state.b = x; draw(); } });
+    function models(){ return {
+      cubic: { f: function(x){ return x * x * x / 3 - x; }, d: function(x){ return x * x - 1; } },
+      sq: { f: function(x){ return x * x; }, d: function(x){ return 2 * x; } },
+      cube: { f: function(x){ return x * x * x; }, d: function(x){ return 3 * x * x; } }
+    }; }
+    function draw(){
+      var M = models()[state.type];
+      var a = Math.min(state.a, state.b), b = Math.max(state.a, state.b);
+      var anyPos = false, anyNeg = false;
+      for (var i = 0; i <= 80; i++){ var d = M.d(a + (b - a) * i / 80); if (d > 1e-9) anyPos = true; if (d < -1e-9) anyNeg = true; }
+      var slope = b > a ? (M.f(b) - M.f(a)) / (b - a) : 0;
+      var verdict = anyPos && anyNeg ? '非单调' : (anyNeg ? '单调递减' : '单调递增');
+      var col = anyPos && anyNeg ? '#a04b2c' : __c('--curve','#2f6b4f');
+      p.setDraw(function(){
+        p.bandX(a, b, { color: __c('--accent','#f1d84a'), alpha: .22 });
+        p.curve(M.f, { color: __c('--ink','#17251f'), width: 1.5 });
+        p.seg(a, M.f(a), b, M.f(b), { color: col, width: 2 });
+        p.dot(a, M.f(a), { color: col, r: 5 });
+        p.dot(b, M.f(b), { color: col, r: 5 });
+        p.text(a, M.f(a), ' a', { color: col, dx: -14, dy: -6 });
+        p.text(b, M.f(b), ' b', { color: col, dx: 4, dy: -6 });
+        v.read.textContent = '区间 [' + num(a) + ', ' + num(b) + ']   平均变化率 ' + num(slope) + '   ' + verdict;
+      });
+    }
+    draw();
+  }
+});
+
+/* 1.5 奇偶性 */
+addSection({
+  id: '1-5', part: '一 · 函数基础', title: '奇偶性',
+  html: `
+<p>奇偶性描述图像在<strong>对称</strong>上的脾气。定义域必须关于原点对称，然后看 <span class="m">f(−x)</span> 与 <span class="m">f(x)</span> 的关系：</p>
+<div class="eq"><span class="tex" data-tex="f(-x) = f(x) \\iff \\text{偶函数·图像关于 } y \\text{ 轴对称}"></span></div>
+<div class="eq"><span class="tex" data-tex="f(-x) = -f(x) \\iff \\text{奇函数·图像关于原点中心对称}"></span></div>
+<p>看下面 <span class="m">f(x) = a x³ + b x²</span>。把 <span class="m">b</span> 拉到 0，只剩奇次项，图像关于原点对称；把 <span class="m">a</span> 拉到 0，只剩偶次项，图像关于 <span class="m">y</span> 轴对称；两个都不为 0 时，两种对称都没有。虚线是 <span class="m">f(−x)</span> 的图像。</p>
+<div class="viz" data-viz="parity"></div>
+<h3>常见的奇偶函数</h3>
+<ul>
+  <li>偶：<span class="m">x²</span>、<span class="m">|x|</span>、<span class="m">cos x</span>、<span class="m">cosh x</span></li>
+  <li>奇：<span class="m">x³</span>、<span class="m">1/x</span>、<span class="m">sin x</span>、<span class="m">tan x</span>、<span class="m">sinh x</span></li>
+  <li>非奇非偶：<span class="m">x² + x</span>、<span class="m">eˣ</span>、<span class="m">ln x</span></li>
+</ul>
+<p>运算规律：奇 ± 奇 = 奇，偶 ± 偶 = 偶，奇 × 奇 = 偶，偶 × 偶 = 偶，奇 × 偶 = 奇。但奇 + 偶通常没有奇偶性。</p>
+<div class="note"><b>先查定义域：</b>若定义域不关于原点对称（例如 <span class="m">[−1, 2]</span>），直接判「非奇非偶」，不用再算 <span class="m">f(−x)</span>。</div>
+<div class="quiz" data-explain="f(−x) = (−x)² + (−x) = x² − x，既不等于 f(x) 也不等于 −f(x)，所以非奇非偶。">
+  <p class="q"><span class="mark">小测</span><span class="m">f(x) = x² + x</span> 是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">偶函数</button>
+    <button type="button" data-ok="0">奇函数</button>
+    <button type="button" data-ok="1">非奇非偶函数</button>
+    <button type="button" data-ok="0">既是奇函数又是偶函数</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="parity"]'), { xmin: -2.6, xmax: 2.6, ymin: -4, ymax: 4 });
+    var p = v.plot;
+    var state = { a: 0.5, b: 0.6, x: 1.1 };
+    function f(x){ return state.a * x * x * x + state.b * x * x; }
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '三次项 a', min: -1.5, max: 1.5, step: 0.1, value: 0.5, onInput: function(x){ state.a = x; draw(); } });
+    addSlider(row, { label: '二次项 b', min: -1.5, max: 1.5, step: 0.1, value: 0.6, onInput: function(x){ state.b = x; draw(); } });
+    addSlider(row, { label: '取样 x', min: 0.2, max: 2.2, step: 0.05, value: 1.1, onInput: function(x){ state.x = x; draw(); } });
+    function draw(){
+      var a = state.a, b = state.b;
+      var kind = (Math.abs(a) < 1e-9 && Math.abs(b) < 1e-9) ? '既是奇又是偶（零函数）'
+        : (Math.abs(b) < 1e-9 ? '奇函数' : (Math.abs(a) < 1e-9 ? '偶函数' : '非奇非偶'));
+      var x = state.x;
+      p.setDraw(function(){
+        if (kind === '偶函数' || kind.indexOf('零') >= 0) p.vline(0, { color: __c('--accent','#f1d84a'), width: 5, dash: [] });
+        p.curve(f, { color: __c('--ink','#17251f'), width: 2.2 });
+        p.curve(function(t){ return f(-t); }, { color: '#a04b2c', width: 1.6, dash: [5, 4] });
+        if (kind === '奇函数' || kind.indexOf('零') >= 0) p.dot(0, 0, { color: __c('--ink','#17251f'), r: 4 });
+        p.vline(x, { color: 'rgba(23,37,31,.3)', dash: [2, 3] });
+        p.vline(-x, { color: 'rgba(23,37,31,.3)', dash: [2, 3] });
+        p.dot(x, f(x), { color: __c('--curve','#2f6b4f'), r: 4.5 });
+        p.dot(-x, f(-x), { color: '#a04b2c', r: 4.5 });
+        v.read.textContent = 'f(x) = ' + num(f(x)) + '   f(−x) = ' + num(f(-x)) + '   ' + kind;
+      });
+    }
+    draw();
+  }
+});
+
+/* 1.6 周期性 */
+addSection({
+  id: '1-6', part: '一 · 函数基础', title: '周期性',
+  html: `
+<p>如果存在常数 <span class="m">T &gt; 0</span>，使定义域内每个 <span class="m">x</span> 都满足</p>
+<div class="eq"><span class="tex" data-tex="f(x+T) = f(x)"></span> <span class="tag">T 是 f 的一个周期</span></div>
+<p>就说 <span class="m">f</span> 是周期函数。图像沿 <span class="m">x</span> 轴每平移 <span class="m">T</span> 就与原来完全重合。最小的正周期叫<strong>最小正周期</strong>。</p>
+<p>下面用三角波演示：周期 <span class="m">T</span> 可调，黄带标出一个完整周期。拖动 <span class="m">x</span> 比较 <span class="m">f(x)</span> 与 <span class="m">f(x + T)</span>，它们永远相等。</p>
+<div class="viz" data-viz="period"></div>
+<h3>不只有三角函数才周期</h3>
+<p>三角波、方波、<span class="m">sin</span>、<span class="m">cos</span> 都是周期函数；常数函数也是周期函数（任何正数都是周期，但没有最小正周期）。而 <span class="m">x²</span>、<span class="m">eˣ</span> 不是周期函数。常考结论：若 <span class="m">f</span> 的周期为 <span class="m">T</span>，则 <span class="m">f(ax + b)</span> 的周期为 <span class="m">T / |a|</span>。</p>
+<div class="example">
+  <span class="label">例 3</span>
+  已知 <span class="m">f(x) = sin(2x)</span>，求它的最小正周期；并求 <span class="m">f(x + π)</span>。
+  <br><button class="reveal" type="button" data-target="a16" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a16">
+    <p><span class="m">sin x</span> 的周期是 <span class="m">2π</span>，<span class="m">sin(2x)</span> 相当于把横轴压缩为一半，周期 <span class="m">T = 2π / 2 = π</span>。</p>
+    <p>因此 <span class="m">f(x + π) = sin(2x + 2π) = sin(2x) = f(x)</span>。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="sin x 周期 2π，sin(3x) 横轴压缩为 1/3，周期是 2π/3。">
+  <p class="q"><span class="mark">小测</span><span class="m">f(x) = sin(3x)</span> 的最小正周期是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">2π</span></button>
+    <button type="button" data-ok="0"><span class="m">π</span></button>
+    <button type="button" data-ok="1"><span class="m">2π / 3</span></button>
+    <button type="button" data-ok="0"><span class="m">3π</span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="period"]'), { xmin: -5, xmax: 5, ymin: -2.4, ymax: 2.4 });
+    var p = v.plot;
+    var state = { T: 2, amp: 1.2, x: 0.7 };
+    function f(x){
+      var u = x / state.T;
+      var s = u - Math.floor(u);
+      return state.amp * (s < 0.5 ? 4 * s - 1 : 3 - 4 * s);
+    }
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '周期 T（黄带）', min: 0.8, max: 3.2, step: 0.1, value: 2, onInput: function(t){ state.T = t; draw(); } });
+    addSlider(row, { label: '振幅', min: 0.4, max: 2, step: 0.1, value: 1.2, onInput: function(a){ state.amp = a; draw(); } });
+    addSlider(row, { label: '取样 x', min: -4, max: 4, step: 0.05, value: 0.7, onInput: function(x){ state.x = x; draw(); } });
+    function draw(){
+      var T = state.T, x = state.x;
+      // 其中一个完整周期窗口，尽量围绕取样点
+      var start = Math.floor((x - T) / T) * T;
+      p.setDraw(function(){
+        p.bandX(start, start + T, { color: __c('--accent','#f1d84a'), alpha: .30 });
+        p.curve(f, { color: __c('--curve','#2f6b4f'), width: 2.2 });
+        p.vline(start, { color: __rgba('--ink',.35), dash: [3, 4] });
+        p.vline(start + T, { color: __rgba('--ink',.35), dash: [3, 4] });
+        p.dot(x, f(x), { color: __c('--ink','#17251f'), r: 4.5 });
+        p.dot(x + T, f(x + T), { color: __c('--curve-2','#a04b2c'), r: 4.5 });
+        p.seg(x, f(x), x + T, f(x + T), { color: __rgba('--curve-2',.35), dash: [2, 4] });
+        p.text(start + T / 2, -2.05, '一个周期 T', { color: __rgba('--ink',.5), align: 'center', italic: false, size: 11, dy: 0 });
+        v.read.textContent = 'T = ' + num(T) + '   f(x) = ' + num(f(x)) + '   f(x + T) = ' + num(f(x + T));
+      });
+    }
+    draw();
+  }
+});
+
+/* 1.7 有界性 */
+addSection({
+  id: '1-7', part: '一 · 函数基础', title: '有界性',
+  html: `
+<p>如果存在正数 <span class="m">M</span>，使定义域内每个 <span class="m">x</span> 都满足</p>
+<div class="eq"><span class="tex" data-tex="|f(x)| \\le M"></span> <span class="tag">f 有界，M 是一个上界</span></div>
+<p>就说 <span class="m">f</span> 是<strong>有界函数</strong>。图像被夹在两条水平线 <span class="m">y = M</span> 和 <span class="m">y = −M</span> 之间。</p>
+<p>看 <span class="m">f(x) = a x / (1 + x²)</span>。分母有 <span class="m">1 + x²</span>，不等式 <span class="m">|x| ≤ (1 + x²)/2</span> 给出 <span class="m">|f(x)| ≤ |a| / 2</span>，且等号在 <span class="m">x = ±1</span> 取到。拖动 <span class="m">M</span> 试试：如果带子太窄，曲线就会冲出边界。</p>
+<div class="viz" data-viz="bound"></div>
+<h3>有界与极限的关系</h3>
+<p><span class="m">f(x) = 1/x</span> 在 <span class="m">(0, 1]</span> 上无界（<span class="m">x → 0⁺</span> 时冲到无穷），但在 <span class="m">[1, +∞)</span> 上有界（<span class="m">0 &lt; 1/x ≤ 1</span>）。所以讨论有界性同样要先说区间。</p>
+<div class="note"><b>提醒：</b>有界不等于能取到最值。<span class="m">f(x) = x</span> 在 <span class="m">(0, 1)</span> 上有界，但既取不到最小值也取不到最大值；到数分里，闭区间上的连续函数才会保证取到最值。</div>
+<div class="quiz" data-explain="无论 M 取多大，始终取 M = 1 就能夹住所有 |sin(1/x)| ≤ 1，所以它是有界的；只是 x → 0⁺ 时函数值在 ±1 之间来回振荡，没有极限。">
+  <p class="q"><span class="mark">小测</span><span class="m">f(x) = sin(1/x)</span> 在 <span class="m">(0, 1]</span> 上是否有界？</p>
+  <div class="opts">
+    <button type="button" data-ok="1">有界，|f(x)| ≤ 1</button>
+    <button type="button" data-ok="0">无界，x 接近 0 时振荡到无穷</button>
+    <button type="button" data-ok="0">无法判断</button>
+    <button type="button" data-ok="0">只有 x ≥ 1 时才有界</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="bound"]'), { xmin: -5, xmax: 5, ymin: -2.6, ymax: 2.6 });
+    var p = v.plot;
+    var state = { a: 2, M: 1.2 };
+    function f(x){ return state.a * x / (1 + x * x); }
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '系数 a', min: -3, max: 3, step: 0.1, value: 2, onInput: function(a){ state.a = a; draw(); } });
+    addSlider(row, { label: '边界 M', min: 0.2, max: 3, step: 0.05, value: 1.2, onInput: function(m){ state.M = m; draw(); } });
+    function draw(){
+      var bound = Math.abs(state.a) / 2;
+      var ok = state.M >= bound - 1e-9;
+      p.setDraw(function(){
+        p.bandY(-state.M, state.M, { color: ok ? __c('--curve','#2f6b4f') : '#a04b2c', alpha: .16 });
+        p.hline(state.M, { color: ok ? __c('--curve','#2f6b4f') : '#a04b2c', dash: [6, 4], width: 1.4 });
+        p.hline(-state.M, { color: ok ? __c('--curve','#2f6b4f') : '#a04b2c', dash: [6, 4], width: 1.4 });
+        p.curve(f, { color: __c('--ink','#17251f'), width: 2.2 });
+        p.dot(1, state.a / 2, { color: '#a04b2c', r: 4 });
+        p.dot(-1, -state.a / 2, { color: '#a04b2c', r: 4 });
+        p.hline(0, { color: 'rgba(23,37,31,.3)', dash: [2, 3] });
+        v.read.textContent = '|f(x)| ≤ |a|/2 = ' + num(bound) + '   M = ' + num(state.M) + '   ' + (ok ? '在带内，有界' : '冲出边界：此 M 不够');
+      });
+    }
+    draw();
+  }
+});
+
+/* 1.8 反函数与复合函数 */
+addSection({
+  id: '1-8', part: '一 · 函数基础', title: '反函数与复合函数',
+  html: `
+<p><strong>反函数</strong>把输出送回输入：若 <span class="m">y = f(x)</span> 是一一对应的，就把 <span class="m">x</span> 解出来记作 <span class="m">x = f⁻¹(y)</span>。在平面直角坐标系里，<span class="m">y = f⁻¹(x)</span> 的图像就是 <span class="m">y = f(x)</span> 关于直线 <span class="m">y = x</span> 的镜像。</p>
+<p>不是每个函数都有反函数。<span class="m">y = x²</span> 在全体实数上「二对一」，需要先限制定义域到 <span class="m">x ≥ 0</span>，才得到反函数 <span class="m">y = √x</span>。下面切换两组经典的反函数对，灰色虚线是 <span class="m">y = x</span>。</p>
+<div class="viz" data-viz="inv"></div>
+<h3>复合函数</h3>
+<p>把一个函数的输出直接喂给另一个函数，就得到<strong>复合函数</strong> <span class="m">(g ∘ f)(x) = g(f(x))</span>。例如 <span class="m">f(x) = x²</span>、<span class="m">g(x) = sin x</span>，则 <span class="m">g(f(x)) = sin(x²)</span>，而 <span class="m">f(g(x)) = (sin x)²</span>，次序不同结果不同。复合时要注意内层函数的值域必须落在外层函数的定义域里。</p>
+<div class="note"><b>反函数的三个性质：</b>定义域与值域互换；图像关于 <span class="m">y = x</span> 对称；<span class="m">f⁻¹(f(x)) = x</span>。严格单调函数一定有反函数。</div>
+<div class="example">
+  <span class="label">例 4</span>
+  求 <span class="m">f(x) = 2x + 3</span> 的反函数。
+  <br><button class="reveal" type="button" data-target="a18" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a18">
+    <p>由 <span class="m">y = 2x + 3</span> 解出 <span class="m">x = (y − 3)/2</span>，交换字母得 <span class="m">f⁻¹(x) = (x − 3)/2</span>。</p>
+    <p>检查：<span class="m">f(f⁻¹(x)) = 2·(x − 3)/2 + 3 = x</span>。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="y = eˣ 的值域是 (0, +∞)，所以反函数 ln x 的定义域是 (0, +∞)；y = eˣ 的值域变成反函数的定义域，两者互换。">
+  <p class="q"><span class="mark">小测</span><span class="m">y = eˣ</span> 的反函数 <span class="m">y = ln x</span> 的定义域是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">全体实数</button>
+    <button type="button" data-ok="1"><span class="m">(0, +∞)</span></button>
+    <button type="button" data-ok="0"><span class="m">[0, +∞)</span></button>
+    <button type="button" data-ok="0"><span class="m">(−∞, 0)</span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="inv"]'), { xmin: -1.5, xmax: 6.5, ymin: -1.5, ymax: 6.5 });
+    var p = v.plot;
+    var state = { mode: 'sq' };
+    addTabs(v.ctrl, [
+      { label: 'x² (x ≥ 0) ↔ √x', value: 'sq' },
+      { label: '2ˣ ↔ log₂x', value: 'exp' }
+    ], 0, function(val){ state.mode = val; draw(); });
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '取样 x', min: 0.2, max: 2.0, step: 0.05, value: 1.6, onInput: function(x){ state.x = x; draw(); } });
+    function draw(){
+      var x = state.x;
+      if (state.mode === 'sq'){
+        p.xmin = -0.6; p.xmax = 4.3; p.ymin = -0.6; p.ymax = 4.3;
+        p.render();
+        p.setDraw(function(){
+          p.curve(function(t){ return t >= 0 ? t * t : NaN; }, { color: __c('--ink','#17251f'), width: 2.2 });
+          p.curve(function(t){ return t >= 0 ? Math.sqrt(t) : NaN; }, { color: '#a04b2c', width: 2.2, dash: [7, 4] });
+          p.curve(function(t){ return t < 0 ? t * t : NaN; }, { color: 'rgba(23,37,31,.22)', width: 1.4, dash: [3, 4] });
+          p.seg(-0.6, -0.6, 4.3, 4.3, { color: __rgba('--ink',.35), dash: [4, 4] });
+          var px = Math.min(x, 2.05), py = px * px;
+          p.dot(px, py, { color: __c('--ink','#17251f'), r: 4.5 });
+          p.dot(py, px, { color: '#a04b2c', r: 4.5 });
+          p.seg(px, py, py, px, { color: 'rgba(160,75,44,.45)', dash: [3, 3] });
+          v.read.textContent = 'f(' + num(px) + ') = ' + num(py) + '   f⁻¹(' + num(py) + ') = ' + num(px) + '  （关于 y = x 对称）';
+        });
+      } else {
+        p.xmin = -2.5; p.xmax = 6; p.ymin = -2.5; p.ymax = 6;
+        p.render();
+        p.setDraw(function(){
+          p.curve(function(t){ return Math.pow(2, t); }, { color: __c('--ink','#17251f'), width: 2.2, a: -2.5, b: 2.55 });
+          p.curve(function(t){ return t > 0 ? Math.log(t) / Math.LN2 : NaN; }, { color: '#a04b2c', width: 2.2, dash: [7, 4], a: 0.02, b: 6 });
+          p.hline(0, { color: 'rgba(23,37,31,.25)', dash: [2, 3] });
+          p.vline(0, { color: 'rgba(23,37,31,.25)', dash: [2, 3] });
+          p.seg(-2.5, -2.5, 6, 6, { color: __rgba('--ink',.35), dash: [4, 4] });
+          var px = Math.min(x, 2.3);
+          var py = Math.pow(2, px);
+          p.dot(px, py, { color: __c('--ink','#17251f'), r: 4.5 });
+          p.dot(py, px, { color: '#a04b2c', r: 4.5 });
+          p.seg(px, py, py, px, { color: 'rgba(160,75,44,.45)', dash: [3, 3] });
+          v.read.textContent = '2^' + num(px) + ' = ' + num(py) + '   log₂(' + num(py) + ') = ' + num(px);
+        });
+      }
+    }
+    draw();
+  }
+});
+/* ============================================================
+   Part 2 —— 初等函数族
+   ============================================================ */
+
+/* 2.1 一次函数 */
+addSection({
+  id: '2-1', part: '二 · 初等函数族', title: '一次函数',
+  html: `
+<p>形如 <span class="m">f(x) = a x + b</span>（<span class="m">a ≠ 0</span>）的函数叫一次函数，图像永远是一条直线。</p>
+<div class="eq"><span class="tex" data-tex="a = \\frac{y_2-y_1}{x_2-x_1},\\qquad b = f(0)"></span></div>
+<ul>
+  <li><strong>a</strong> 管倾斜程度：<span class="m">a &gt; 0</span> 从左下到右上（单调递增），<span class="m">a &lt; 0</span> 从左上到右下（单调递减），<span class="m">|a|</span> 越大越陡。</li>
+  <li><strong>b</strong> 管上下位置：直线与 <span class="m">y</span> 轴交于 <span class="m">(0, b)</span>。</li>
+  <li>零点（与 <span class="m">x</span> 轴交点）：<span class="m">x = −b / a</span>（<span class="m">a ≠ 0</span> 时）。</li>
+</ul>
+<p>图上的直角三角形是「斜率三角形」：横着走 1 格，竖着走 <span class="m">a</span> 格。拖动 <span class="m">a</span>、<span class="m">b</span> 看斜率与截距怎么动。</p>
+<div class="viz" data-viz="linear"></div>
+<h3>两点式与点斜式</h3>
+<p>已知一点 <span class="m">(x₀, y₀)</span> 和斜率 <span class="m">a</span>，直线是 <span class="m">y − y₀ = a(x − x₀)</span>；已知两点先算 <span class="m">a</span> 再代回。一次函数是最简单的「均匀变化」模型：每走一步，输出改变同样的量。</p>
+<div class="quiz" data-explain="斜率 a = (7 − 3)/(2 − 0) = 2；代 (0, 3) 得 b = 3，所以 y = 2x + 3。">
+  <p class="q"><span class="mark">小测</span>过点 <span class="m">(0, 3)</span> 和 <span class="m">(2, 7)</span> 的一次函数是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">y = 3x + 2</span></button>
+    <button type="button" data-ok="1"><span class="m">y = 2x + 3</span></button>
+    <button type="button" data-ok="0"><span class="m">y = 2x − 3</span></button>
+    <button type="button" data-ok="0"><span class="m">y = 4x + 3</span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="linear"]'), { xmin: -6, xmax: 6, ymin: -5, ymax: 5 });
+    var p = v.plot;
+    var state = { a: 1, b: 1 };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '斜率 a', min: -3, max: 3, step: 0.1, value: 1, onInput: function(x){ state.a = x; draw(); } });
+    addSlider(row, { label: '截距 b', min: -4, max: 4, step: 0.1, value: 1, onInput: function(x){ state.b = x; draw(); } });
+    function draw(){
+      var a = state.a, b = state.b;
+      p.setDraw(function(){
+        p.curve(function(x){ return a * x + b; }, { color: __c('--curve','#2f6b4f'), width: 2.2 });
+        p.dot(0, b, { color: __c('--ink','#17251f'), r: 4.5 });
+        p.text(0, b, '(0, ' + num(b) + ')', { dx: -8, dy: -6, align: 'right', italic: false, size: 12 });
+        p.dot(1, b + a, { color: __c('--ink','#17251f'), r: 4.5 });
+        p.text(1, b + a, '(1, ' + num(b + a) + ')', { dx: 8, dy: -8, align: 'left', italic: false, size: 12 });
+        // 斜率三角形
+        p.seg(0, b, 1, b, { color: '#a04b2c', dash: [4, 3], width: 1.4 });
+        p.seg(1, b, 1, b + a, { color: '#a04b2c', dash: [4, 3], width: 1.4 });
+        p.text(0.5, b, '1', { color: '#a04b2c', align: 'center', dy: 16, size: 12, italic: false });
+        if (Math.abs(a) > 0.15) p.text(1, b + a / 2, 'a = ' + num(a), { color: __c('--curve-2','#a04b2c'), dx: 8, dy: 4, size: 12, italic: false });
+        var zero = Math.abs(a) > 1e-9 ? -b / a : null;
+        if (zero !== null && zero > -6 && zero < 6) p.dot(zero, 0, { color: __c('--ink','#17251f'), r: 3.5 });
+        v.read.textContent = 'y = ' + num(a) + 'x ' + (b < 0 ? '− ' : '+ ') + num(Math.abs(b)) + (zero !== null && Math.abs(zero) < 6 ? '   零点 x = ' + num(zero) : '') + (a === 0 ? '   （a = 0：常函数）' : '');
+      });
+    }
+    draw();
+  }
+});
+
+/* 2.2 二次函数 */
+addSection({
+  id: '2-2', part: '二 · 初等函数族', title: '二次函数',
+  html: `
+<p>二次函数 <span class="m">f(x) = a x² + b x + c</span>（<span class="m">a ≠ 0</span>）的图像是一条抛物线。配方后能一眼看出顶点：</p>
+<div class="eq"><span class="tex" data-tex="f(x) = a\\left(x+\\frac{b}{2a}\\right)^2 + \\frac{4ac-b^2}{4a}"></span></div>
+<ul>
+  <li><span class="m">a &gt; 0</span> 开口向上，顶点是最小值点；<span class="m">a &lt; 0</span> 开口向下，顶点是最大值点。</li>
+  <li>对称轴：<span class="m">x = −b / (2a)</span>；顶点：<span class="m">(−b/2a, (4ac − b²)/4a)</span>。</li>
+  <li><span class="m">c</span> 是与 <span class="m">y</span> 轴的交点；判别式 <span class="m">Δ = b² − 4ac</span> 决定与 <span class="m">x</span> 轴的交点个数。</li>
+</ul>
+<p>拖动三个参数，看顶点、对称轴与根怎样变化。红色虚线是对称轴，橙点是顶点。</p>
+<div class="viz" data-viz="quad"></div>
+<h3>判别式与零点</h3>
+<div class="eq"><span class="tex" data-tex="\\Delta = b^2-4ac\\;:\\quad \\Delta>0\\ \\text{两个不等实根};\\quad \\Delta=0\\ \\text{一个重根};\\quad \\Delta&lt;0\\ \\text{无实根}"></span></div>
+<p>求根公式 <span class="m">x = (−b ± √Δ) / (2a)</span> 是配方的直接结果。实际问题里，二次函数常用于描述抛体高度、面积最值和利润最大。</p>
+<div class="example">
+  <span class="label">例 5</span>
+  求 <span class="m">f(x) = x² − 4x + 1</span> 的顶点与最小值。
+  <br><button class="reveal" type="button" data-target="a22" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a22">
+    <p>配方：<span class="m">x² − 4x + 1 = (x − 2)² − 3</span>。所以顶点是 <span class="m">(2, −3)</span>。</p>
+    <p>因为 <span class="m">a = 1 &gt; 0</span>，抛物线开口向上，最小值是 <span class="m">−3</span>（在 <span class="m">x = 2</span> 处取到）。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="Δ = (−4)² − 4·1·1 = 12 > 0，所以与 x 轴有两个不同的交点。">
+  <p class="q"><span class="mark">小测</span><span class="m">f(x) = x² − 4x + 1</span> 与 <span class="m">x</span> 轴有几个交点？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">0 个</button>
+    <button type="button" data-ok="0">1 个</button>
+    <button type="button" data-ok="1">2 个</button>
+    <button type="button" data-ok="0">无法确定</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="quad"]'), { xmin: -6, xmax: 6, ymin: -7, ymax: 9 });
+    var p = v.plot;
+    var state = { a: 1, b: 0, c: -2 };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: 'a', min: -2, max: 2, step: 0.1, value: 1, onInput: function(x){ state.a = x; draw(); } });
+    addSlider(row, { label: 'b', min: -5, max: 5, step: 0.1, value: 0, onInput: function(x){ state.b = x; draw(); } });
+    addSlider(row, { label: 'c', min: -5, max: 5, step: 0.1, value: -2, onInput: function(x){ state.c = x; draw(); } });
+    function draw(){
+      var a = state.a, b = state.b, c = state.c;
+      var f = function(x){ return a * x * x + b * x + c; };
+      var D = b * b - 4 * a * c;
+      var vx = a !== 0 ? -b / (2 * a) : 0;
+      var vy = a !== 0 ? (4 * a * c - b * b) / (4 * a) : c;
+      p.setDraw(function(){
+        if (a !== 0){
+          p.vline(vx, { color: '#a04b2c', dash: [5, 4], width: 1.3 });
+          p.curve(f, { color: __c('--curve','#2f6b4f'), width: 2.2 });
+          p.dot(vx, vy, { color: '#a04b2c', r: 5 });
+          p.dot(0, c, { color: __c('--ink','#17251f'), r: 3.5 });
+          if (D >= 0){
+            var r1 = (-b - Math.sqrt(D)) / (2 * a), r2 = (-b + Math.sqrt(D)) / (2 * a);
+            p.dot(r1, 0, { color: __c('--ink','#17251f'), r: 4 });
+            if (Math.abs(r1 - r2) > 1e-6) p.dot(r2, 0, { color: __c('--ink','#17251f'), r: 4 });
+          }
+        } else {
+          p.curve(function(x){ return b * x + c; }, { color: '#a04b2c', width: 2, dash: [5, 4] });
+        }
+        v.read.textContent = a === 0
+          ? 'a = 0：退化为一次函数 y = ' + num(b) + 'x ' + (c < 0 ? '− ' : '+ ') + num(Math.abs(c))
+          : '顶点 (' + num(vx) + ', ' + num(vy) + ')   Δ = ' + num(D) + (D > 0 ? '  两个实根' : D === 0 ? '  一个重根' : '  无实根');
+      });
+    }
+    draw();
+  }
+});
+
+/* 2.3 幂函数 */
+addSection({
+  id: '2-3', part: '二 · 初等函数族', title: '幂函数',
+  html: `
+<p>幂函数 <span class="m">f(x) = x^p</span> 的全部脾气都藏在指数 <span class="m">p</span> 里。拖动 <span class="m">p</span>，同时对照几条常见的参考曲线（细虚线）：</p>
+<div class="viz" data-viz="power"></div>
+<ul>
+  <li><span class="m">p = 1</span>：直线 <span class="m">y = x</span>。</li>
+  <li><span class="m">p &gt; 1</span>：过原点，<span class="m">x &gt; 1</span> 时增长越来越快（如 <span class="m">x², x³</span>）。</li>
+  <li><span class="m">0 &lt; p &lt; 1</span>：像 <span class="m">√x</span>，增长越来越慢，只在 <span class="m">x ≥ 0</span> 有实数值。</li>
+  <li><span class="m">p &lt; 0</span>：双曲线型，<span class="m">x ≠ 0</span>，<span class="m">x → 0</span> 时冲向无穷，<span class="m">x → ∞</span> 时贴向 <span class="m">0</span>。</li>
+</ul>
+<h3>奇偶由分母决定</h3>
+<p>当 <span class="m">p</span> 是整数时，奇偶性很明显：<span class="m">x², x⁴</span> 偶，<span class="m">x³, x⁵</span> 奇。当 <span class="m">p = m/n</span> 是分数时，要看约分后的分子分母：<span class="m">x^(2/3)</span> 是偶函数（定义域全体实数），<span class="m">x^(1/3)</span> 是奇函数，而 <span class="m">x^(1/2)</span> 只在 <span class="m">x ≥ 0</span> 有定义。在本页的图上，负数区域没有图像就是「无实数定义」。</p>
+<div class="note"><b>和指数函数的区别：</b>幂函数是「底数变、指数固定」<span class="m">x^p</span>；指数函数是「底数固定、指数变」<span class="m">a^x</span>。两者在 <span class="m">x &gt; 0</span> 时增长方式可以很像，但定义域和零点完全不同。</div>
+<div class="quiz" data-explain="p = −1 时 f(x) = 1/x，定义域是 x ≠ 0，x 不能为 0；而且它关于原点对称，是奇函数。">
+  <p class="q"><span class="mark">小测</span>关于 <span class="m">f(x) = x⁻¹</span>，下列说法正确的是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">定义域是全体实数</button>
+    <button type="button" data-ok="1">定义域 <span class="m">x ≠ 0</span>，是奇函数</button>
+    <button type="button" data-ok="0">值域是有界的</button>
+    <button type="button" data-ok="0">在 <span class="m">x = 0</span> 处等于 0</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="power"]'), { xmin: -3.2, xmax: 3.2, ymin: -5, ymax: 7 });
+    var p = v.plot;
+    var state = { p: 2 };
+    var refs = [1, 2, 3, 0.5, -1];
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '指数 p', min: -2.5, max: 3.5, step: 0.1, value: 2, onInput: function(x){ state.p = x; draw(); } });
+    function pow(x, q){
+      if (x === 0) return q > 0 ? 0 : NaN;
+      if (x < 0 && Math.abs(q - Math.round(q)) > 1e-9) return NaN;
+      return Math.pow(x, q);
+    }
+    function draw(){
+      var q = state.p;
+      var kind = Math.abs(q) < 1e-9 ? 'p = 0：常函数 y = 1（x ≠ 0）'
+        : (q === 1 ? 'p = 1：直线' : (q > 1 ? 'p > 1：加速上升' : (q > 0 ? '0 < p < 1：增速变慢，仅 x ≥ 0' : 'p < 0：双曲线型，x = 0 处断开')));
+      p.setDraw(function(){
+        refs.forEach(function(r){
+          p.curve(function(x){ return pow(x, r); }, { color: 'rgba(23,37,31,.20)', width: 1.1, dash: [3, 4] });
+        });
+        p.curve(function(x){ return pow(x, q); }, { color: __c('--curve','#2f6b4f'), width: 2.3 });
+        if (Math.abs(q) < 0.05){
+          p.curve(function(x){ return x === 0 ? NaN : 1; }, { color: __c('--curve','#2f6b4f'), width: 2.3 });
+        }
+        v.read.textContent = 'p = ' + num(q) + '   ' + kind;
+      });
+    }
+    draw();
+  }
+});
+
+/* 2.4 指数函数 */
+addSection({
+  id: '2-4', part: '二 · 初等函数族', title: '指数函数',
+  html: `
+<p>指数函数 <span class="m">f(x) = a · bˣ</span>（<span class="m">b &gt; 0</span>，<span class="m">b ≠ 1</span>，<span class="m">a ≠ 0</span>）。定义域是全体实数，值域与 <span class="m">a</span> 同号：<span class="m">a &gt; 0</span> 时值域 <span class="m">(0, +∞)</span>。</p>
+<ul>
+  <li><span class="m">b &gt; 1</span>：单调递增，<span class="m">x → −∞</span> 时贴向 <span class="m">x</span> 轴但永远不碰；<span class="m">x → +∞</span> 时爆炸增长。</li>
+  <li><span class="m">0 &lt; b &lt; 1</span>：单调递减，图像是前一种的左右镜像。</li>
+  <li>所有图像都过 <span class="m">(0, a)</span>；<span class="m">y = 0</span> 是水平渐近线。</li>
+</ul>
+<p>特别地，<span class="m">b = e ≈ 2.718</span> 时记 <span class="m">eˣ</span>，它在后来的导数与积分里拥有最干净的性质：<span class="m">(eˣ)′ = eˣ</span>。拖动底数 <span class="m">b</span> 和系数 <span class="m">a</span>。</p>
+<div class="viz" data-viz="exp"></div>
+<h3>指数运算律</h3>
+<div class="eq"><span class="tex" data-tex="b^x \\cdot b^y = b^{x+y},\\quad (b^x)^y = b^{xy},\\quad b^{-x} = \\frac{1}{b^x},\\quad b^0 = 1"></span></div>
+<p>还有「同底比较」：<span class="m">b &gt; 1</span> 时 <span class="m">b^x</span> 递增，所以 <span class="m">b^x₁ &lt; b^x₂ ⟺ x₁ &lt; x₂</span>；<span class="m">0 &lt; b &lt; 1</span> 时不等号反向。这是解指数不等式的依据。</p>
+<div class="quiz" data-explain="2ˣ 在 R 上严格递增，且 2³ = 8，所以 2ˣ > 8 等价于 x > 3。">
+  <p class="q"><span class="mark">小测</span>不等式 <span class="m">2ˣ &gt; 8</span> 的解集是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">x &gt; 4</span></button>
+    <button type="button" data-ok="1"><span class="m">x &gt; 3</span></button>
+    <button type="button" data-ok="0"><span class="m">x &lt; 3</span></button>
+    <button type="button" data-ok="0"><span class="m">x &gt; 8</span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="exp"]'), { xmin: -3.5, xmax: 3.5, ymin: -1.5, ymax: 8 });
+    var p = v.plot;
+    var state = { a: 1, b: 2 };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '底数 b', min: 0.25, max: 3, step: 0.05, value: 2, onInput: function(x){ state.b = x; draw(); } });
+    addSlider(row, { label: '系数 a', min: -2, max: 2, step: 0.1, value: 1, onInput: function(x){ state.a = x; draw(); } });
+    function draw(){
+      var a = state.a, b = state.b;
+      p.setDraw(function(){
+        p.hline(0, { color: '#a04b2c', dash: [5, 4], width: 1.3 });
+        p.curve(function(x){ return a * Math.pow(b, x); }, { color: __c('--curve','#2f6b4f'), width: 2.3 });
+        p.curve(function(x){ return Math.pow(Math.E, x); }, { color: 'rgba(23,37,31,.22)', width: 1.1, dash: [3, 4] });
+        p.dot(0, a, { color: __c('--ink','#17251f'), r: 4.5 });
+        p.text(0, a, ' (0, ' + num(a) + ')', { dx: 5, dy: -6, italic: false, size: 12 });
+        var kind = b > 1 ? '单调递增' : '单调递减';
+        if (Math.abs(b - 1) < 1e-9) kind = 'b = 1：常函数（不满足指数函数定义）';
+        v.read.textContent = 'y = ' + num(a) + ' · ' + num(b) + '^x    ' + kind + '    虚线为 e^x';
+      });
+    }
+    draw();
+  }
+});
+
+/* 2.5 对数函数 */
+addSection({
+  id: '2-5', part: '二 · 初等函数族', title: '对数函数',
+  html: `
+<p>对数函数 <span class="m">f(x) = log_b x</span> 是指数函数 <span class="m">y = bˣ</span> 的反函数，所以定义域 <span class="m">x &gt; 0</span>，值域全体实数。它「回答的是」：<span class="m">b</span> 的多少次方等于 <span class="m">x</span>？</p>
+<div class="eq"><span class="tex" data-tex="\\log_b x = y \\iff b^y = x \\qquad (x>0,\\; b>0,\\; b\\ne 1)"></span></div>
+<ul>
+  <li><span class="m">b &gt; 1</span>：单调递增，<span class="m">x → 0⁺</span> 时掉向 <span class="m">−∞</span>（<span class="m">y</span> 轴是渐近线）。</li>
+  <li><span class="m">0 &lt; b &lt; 1</span>：单调递减。</li>
+  <li><span class="m">b = 10</span> 时记 <span class="m">lg x</span>；<span class="m">b = e</span> 时记 <span class="m">ln x</span>（自然对数）。</li>
+</ul>
+<p>图中粗线是 <span class="m">a · log_b x</span>，细虚线是它的反函数 <span class="m">bˣ / a</span>，两者关于 <span class="m">y = x</span> 对称。</p>
+<div class="viz" data-viz="log"></div>
+<h3>对数运算律</h3>
+<div class="eq"><span class="tex" data-tex="\\log(xy) = \\log x + \\log y,\\quad \\log\\frac{x}{y} = \\log x - \\log y,\\quad \\log(x^k) = k\\log x"></span></div>
+<div class="eq"><span class="tex" data-tex="\\log_b x = \\frac{\\ln x}{\\ln b}"></span></div>
+<div class="note"><b>为什么它增长慢：</b>底数越大，<span class="m">bˣ</span> 涨得越快，反过来它的反函数 <span class="m">log_b x</span> 就压得越扁。所有对数函数的图像都过 <span class="m">(1, 0)</span>，因为 <span class="m">log_b 1 = 0</span>。</div>
+<div class="example">
+  <span class="label">例 6</span>
+  计算 <span class="m">log₂ 8 + log₂ 4</span>。
+  <br><button class="reveal" type="button" data-target="a25" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a25">
+    <p>直接算：<span class="m">log₂ 8 = 3</span>，<span class="m">log₂ 4 = 2</span>，和为 <span class="m">5</span>。</p>
+    <p>用运算律验证：<span class="m">log₂ 8 + log₂ 4 = log₂(8 × 4) = log₂ 32 = 5</span>。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="log₂ 1 = 0，因为 2⁰ = 1；对数函数图像恒过 (1, 0)。">
+  <p class="q"><span class="mark">小测</span><span class="m">log₂ 1</span> 等于？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">1</button>
+    <button type="button" data-ok="1">0</button>
+    <button type="button" data-ok="0">2</button>
+    <button type="button" data-ok="0">无定义</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="log"]'), { xmin: -1.5, xmax: 6, ymin: -4, ymax: 6 });
+    var p = v.plot;
+    var state = { a: 1, b: 2 };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '底数 b', min: 0.3, max: 4, step: 0.1, value: 2, onInput: function(x){ state.b = x; draw(); } });
+    addSlider(row, { label: '系数 a', min: 0.4, max: 2, step: 0.1, value: 1, onInput: function(x){ state.a = x; draw(); } });
+    function draw(){
+      var a = state.a, b = state.b;
+      p.setDraw(function(){
+        p.vline(0, { color: '#a04b2c', dash: [5, 4], width: 1.3 });
+        p.seg(-1.5, -1.5, 6, 6, { color: __rgba('--ink',.35), dash: [4, 4] });
+        p.curve(function(x){ return x > 0 ? a * Math.log(x) / Math.log(b) : NaN; }, { color: __c('--curve','#2f6b4f'), width: 2.3, a: 0.01, b: 6 });
+        p.curve(function(x){ return Math.pow(b, x / a); }, { color: 'rgba(23,37,31,.28)', width: 1.2, dash: [4, 4], a: -3, b: 2 });
+        p.dot(1, 0, { color: __c('--ink','#17251f'), r: 4 });
+        p.dot(0, 1, { color: 'rgba(23,37,31,.45)', r: 3 });
+        var kind = b > 1 ? '单调递增' : '单调递减';
+        if (Math.abs(b - 1) < 0.051) kind = 'b ≈ 1：无效底数';
+        v.read.textContent = 'y = ' + num(a) + ' · log_' + num(b) + ' x    定义域 x > 0    ' + kind + '    恒过 (1, 0)';
+      });
+    }
+    draw();
+  }
+});
+
+/* 2.6 三角函数 */
+addSection({
+  id: '2-6', part: '二 · 初等函数族', title: '三角函数',
+  html: `
+<p>三角函数把「角度」变成「比值」，最常用的是正弦：</p>
+<div class="eq"><span class="tex" data-tex="f(x) = a\\sin(bx+c)"></span></div>
+<ul>
+  <li><strong>振幅</strong> <span class="m">|a|</span>：值域是 <span class="m">[−|a|, |a|]</span>；<span class="m">a</span> 为负时图像上下翻转。</li>
+  <li><strong>周期</strong> <span class="m">T = 2π / |b|</span>：<span class="m">b</span> 越大，横向压得越紧。</li>
+  <li><strong>相位</strong>：<span class="m">c</span> 让图像左移（<span class="m">c &gt; 0</span>）或右移（<span class="m">c &lt; 0</span>），移动量 <span class="m">−c / b</span>。</li>
+</ul>
+<p>正弦的定义域是全体实数，值域是 <span class="m">[−|a|, |a|]</span>。黄带标出上下界，淡黄竖带标出一个完整周期。拖动三个参数看看。</p>
+<div class="viz" data-viz="trig"></div>
+<h3>和其余几个三角函数的关系</h3>
+<div class="eq"><span class="tex" data-tex="\\tan x = \\frac{\\sin x}{\\cos x},\\quad \\sec x = \\frac{1}{\\cos x},\\quad \\sin^2 x + \\cos^2 x = 1"></span></div>
+<div class="example">
+  <span class="label">例 7</span>
+  求 <span class="m">f(x) = 2 sin(3x + π)</span> 的振幅、周期和最大值。
+  <br><button class="reveal" type="button" data-target="a26" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a26">
+    <p>振幅 <span class="m">|a| = 2</span>；周期 <span class="m">T = 2π / 3</span>；相位平移 <span class="m">−π / 3</span>（左移 <span class="m">π/3</span>）。</p>
+    <p>最大值 <span class="m">2</span>，在 <span class="m">3x + π = π/2 + 2kπ</span> 即 <span class="m">x = −π/6 + 2kπ/3</span> 时取到。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="周期 T = 2π/|b|，这里 b = 2，所以 T = π。振幅是 |a| = 2。">
+  <p class="q"><span class="mark">小测</span><span class="m">f(x) = 2 sin(2x)</span> 的振幅与周期是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">振幅 2，周期 2π</button>
+    <button type="button" data-ok="1">振幅 2，周期 π</button>
+    <button type="button" data-ok="0">振幅 1，周期 π</button>
+    <button type="button" data-ok="0">振幅 2，周期 π/2</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="trig"]'), { xmin: -6.3, xmax: 6.3, ymin: -2.8, ymax: 2.8 });
+    var p = v.plot;
+    var state = { a: 1.2, b: 1, c: 0 };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '振幅 a', min: -2.5, max: 2.5, step: 0.1, value: 1.2, onInput: function(x){ state.a = x; draw(); } });
+    addSlider(row, { label: '频率 b', min: 0.5, max: 3, step: 0.1, value: 1, onInput: function(x){ state.b = x; draw(); } });
+    addSlider(row, { label: '相位 c', min: -3.1, max: 3.1, step: 0.1, value: 0, onInput: function(x){ state.c = x; draw(); } });
+    function draw(){
+      var a = state.a, b = state.b, c = state.c;
+      var T = 2 * Math.PI / Math.abs(b);
+      p.setDraw(function(){
+        p.bandY(-Math.abs(a), Math.abs(a), { color: __c('--curve','#2f6b4f'), alpha: .09 });
+        p.hline(Math.abs(a), { color: __rgba('--curve',.5), dash: [5, 4], width: 1 });
+        p.hline(-Math.abs(a), { color: __rgba('--curve',.5), dash: [5, 4], width: 1 });
+        p.bandX(0, T, { color: __c('--accent','#f1d84a'), alpha: .20 });
+        p.curve(function(x){ return a * Math.sin(b * x + c); }, { color: __c('--curve','#2f6b4f'), width: 2.3 });
+        p.dot(0, a * Math.sin(c), { color: __c('--ink','#17251f'), r: 4 });
+        v.read.textContent = '振幅 ' + num(Math.abs(a)) + '   周期 T = ' + num(T) + '   平移 ' + num(-c / b) + '   y = ' + num(a) + '·sin(' + num(b) + 'x ' + (c < 0 ? '− ' : '+ ') + num(Math.abs(c)) + ')';
+      });
+    }
+    draw();
+  }
+});
+
+/* 2.7 反三角函数 */
+addSection({
+  id: '2-7', part: '二 · 初等函数族', title: '反三角函数',
+  html: `
+<p>三角函数的周期性和对称性让它们「多对一」，不能直接取反。做法是先<strong>截取一段单调的区间</strong>，再取反函数，这就是反三角函数的主值：</p>
+<ul>
+  <li><strong>arcsin x</strong>：定义域 <span class="m">[−1, 1]</span>，值域 <span class="m">[−π/2, π/2]</span>，单调递增。</li>
+  <li><strong>arccos x</strong>：定义域 <span class="m">[−1, 1]</span>，值域 <span class="m">[0, π]</span>，单调递减。</li>
+  <li><strong>arctan x</strong>：定义域全体实数，值域 <span class="m">(−π/2, π/2)</span>，单调递增，有两条水平渐近线 <span class="m">y = ±π/2</span>。</li>
+</ul>
+<p>切到不同函数，细虚线是被截取的原函数（例如 <span class="m">sin</span> 限制在 <span class="m">[−π/2, π/2]</span>），粗线是它的反函数，关于 <span class="m">y = x</span> 对称。</p>
+<div class="viz" data-viz="itrig"></div>
+<h3>别把 arcsin 当成 1/sin</h3>
+<p><span class="m">arcsin x</span> 读作「反正弦」，是「正弦值等于 <span class="m">x</span> 的那个角」。<span class="m">1 / sin x</span> 是 <span class="m">csc x</span>（余割），完全是另一个东西。写的时候要留意。</p>
+<div class="note"><b>常用特殊值：</b><span class="m">arcsin(1/2) = π/6</span>，<span class="m">arccos(√2/2) = π/4</span>，<span class="m">arctan 1 = π/4</span>，<span class="m">arctan 0 = 0</span>。</div>
+<div class="quiz" data-explain="arcsin 的值域被限定在 [−π/2, π/2]。虽然 sin(5π/6) = 1/2，但 5π/6 不在这个区间里，所以 arcsin(1/2) = π/6。">
+  <p class="q"><span class="mark">小测</span><span class="m">arcsin(1/2)</span> 等于？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">5π/6</span></button>
+    <button type="button" data-ok="0"><span class="m">π/3</span></button>
+    <button type="button" data-ok="1"><span class="m">π/6</span></button>
+    <button type="button" data-ok="0"><span class="m">−π/6</span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="itrig"]'), { xmin: -3.2, xmax: 3.2, ymin: -3.2, ymax: 3.2 });
+    var p = v.plot;
+    var state = { mode: 'asin', x: 0.5 };
+    var tabs = addTabs(v.ctrl, [
+      { label: 'arcsin', value: 'asin' },
+      { label: 'arccos', value: 'acos' },
+      { label: 'arctan', value: 'atan' }
+    ], 0, function(val){
+      state.mode = val;
+      var lim = val === 'atan' ? 3 : 1;
+      state.x = Math.max(-lim, Math.min(lim, state.x));
+      sw.input.min = -lim; sw.input.max = lim; sw.input.value = state.x;
+      sw.input.parentElement.querySelector('.sl-val').textContent = num(state.x);
+      draw();
+    });
+    var row = sliderRow(v.ctrl);
+    var sw = addSlider(row, { label: '取样 x', min: -1, max: 1, step: 0.05, value: 0.5, onInput: function(x){ state.x = x; draw(); } });
+    function draw(){
+      var t = state.mode;
+      var D = Math.PI;
+      var f, ghost;
+      if (t === 'asin'){
+        f = Math.asin;
+        ghost = function(x){ return (x >= -D / 2 && x <= D / 2) ? Math.sin(x) : NaN; };
+      } else if (t === 'acos'){
+        f = Math.acos;
+        ghost = function(x){ return (x >= 0 && x <= D) ? Math.cos(x) : NaN; };
+      } else {
+        f = Math.atan;
+        ghost = function(x){ return (x > -D / 2 && x < D / 2) ? Math.tan(x) : NaN; };
+      }
+      var x0 = state.x;
+      p.setDraw(function(){
+        p.seg(-3.2, -3.2, 3.2, 3.2, { color: __rgba('--ink',.35), dash: [4, 4] });
+        p.curve(ghost, { color: 'rgba(23,37,31,.28)', width: 1.2, dash: [4, 4] });
+        p.curve(function(x){ return f(x); }, { color: __c('--curve','#2f6b4f'), width: 2.3 });
+        if (t === 'atan'){
+          p.hline(D / 2, { color: '#a04b2c', dash: [5, 4], width: 1.2 });
+          p.hline(-D / 2, { color: '#a04b2c', dash: [5, 4], width: 1.2 });
+        }
+        if (t === 'asin' || t === 'acos'){
+          p.vline(-1, { color: 'rgba(23,37,31,.3)', dash: [2, 4] });
+          p.vline(1, { color: 'rgba(23,37,31,.3)', dash: [2, 4] });
+        }
+        var y = f(x0);
+        p.vline(x0, { color: 'rgba(23,37,31,.3)', dash: [2, 3] });
+        p.seg(0, y, x0, y, { color: '#a04b2c', dash: [3, 3] });
+        p.dot(x0, y, { color: '#a04b2c', r: 4.5 });
+        var name = t === 'asin' ? 'arcsin' : t === 'acos' ? 'arccos' : 'arctan';
+        var deg = y * 180 / D;
+        v.read.textContent = name + '(' + num(x0) + ') = ' + num(y) + ' rad ≈ ' + num(deg) + '°';
+      });
+    }
+    draw();
+  }
+});
+
+/* 2.8 双曲函数 */
+addSection({
+  id: '2-8', part: '二 · 初等函数族', title: '双曲函数',
+  html: `
+<p>双曲函数是用指数函数拼出来的「双曲线版三角函数」，定义非常直接：</p>
+<div class="eq"><span class="tex" data-tex="\\sinh x = \\frac{e^x-e^{-x}}{2},\\quad \\cosh x = \\frac{e^x+e^{-x}}{2},\\quad \\tanh x = \\frac{\\sinh x}{\\cosh x}"></span></div>
+<ul>
+  <li><span class="m">sinh x</span> 是奇函数，定义域全体实数，值域全体实数，单调递增。</li>
+  <li><span class="m">cosh x</span> 是偶函数，值域 <span class="m">[1, +∞)</span>，最小值 <span class="m">1</span> 在 <span class="m">x = 0</span> 取到；它的图像就是悬挂的电线、悬索桥主缆的形状——悬链线。</li>
+  <li><span class="m">tanh x</span> 是奇函数，值域 <span class="m">(−1, 1)</span>，有两条水平渐近线 <span class="m">y = ±1</span>。</li>
+</ul>
+<p>图中细虚线是 <span class="m">eˣ/2</span> 与 <span class="m">e⁻ˣ/2</span>，粗线是它们的和或差得到的双曲函数，拖动 <span class="m">x</span> 看取值。</p>
+<div class="viz" data-viz="hyper"></div>
+<h3>和三角函数的类比</h3>
+<div class="eq"><span class="tex" data-tex="\\cosh^2 x - \\sinh^2 x = 1 \\quad\\leftrightarrow\\quad \\cos^2 x + \\sin^2 x = 1"></span></div>
+<p>因为恒等式 cosh²x − sinh²x = 1 而把它叫作双曲函数：参数方程 <span class="m">(cosh t, sinh t)</span> 描出的正是双曲线 <span class="m">x² − y² = 1</span> 的右支，对应单位圆上的 <span class="m">(cos t, sin t)</span>。</p>
+<div class="quiz" data-explain="sinh 0 = (e⁰ − e⁻⁰)/2 = (1 − 1)/2 = 0；cosh 0 = (1 + 1)/2 = 1。">
+  <p class="q"><span class="mark">小测</span><span class="m">sinh 0</span> 与 <span class="m">cosh 0</span> 分别是？</p>
+  <div class="opts">
+    <button type="button" data-ok="1">0 和 1</button>
+    <button type="button" data-ok="0">1 和 0</button>
+    <button type="button" data-ok="0">都是 0</button>
+    <button type="button" data-ok="0">都是 1</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="hyper"]'), { xmin: -3, xmax: 3, ymin: -3.5, ymax: 5.5 });
+    var p = v.plot;
+    var state = { mode: 'sinh', x: 0.8 };
+    addTabs(v.ctrl, [
+      { label: 'sinh', value: 'sinh' },
+      { label: 'cosh', value: 'cosh' },
+      { label: 'tanh', value: 'tanh' }
+    ], 0, function(val){ state.mode = val; draw(); });
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '取样 x', min: -2.5, max: 2.5, step: 0.05, value: 0.8, onInput: function(x){ state.x = x; draw(); } });
+    function draw(){
+      var m = state.mode;
+      var f = m === 'sinh' ? Math.sinh : m === 'cosh' ? Math.cosh : Math.tanh;
+      var x0 = state.x;
+      p.setDraw(function(){
+        if (m !== 'cosh'){
+          p.hline(1, { color: 'rgba(160,75,44,.55)', dash: [5, 4], width: 1.1 });
+          p.hline(-1, { color: 'rgba(160,75,44,.55)', dash: [5, 4], width: 1.1 });
+        } else {
+          p.hline(1, { color: 'rgba(160,75,44,.4)', dash: [3, 4], width: 1 });
+        }
+        if (m === 'sinh' || m === 'cosh'){
+          p.curve(function(x){ return Math.exp(x) / 2; }, { color: 'rgba(23,37,31,.26)', width: 1.1, dash: [3, 4], a: -3, b: 2.4 });
+          p.curve(function(x){ return Math.exp(-x) / 2; }, { color: 'rgba(23,37,31,.26)', width: 1.1, dash: [3, 4], a: -2.4, b: 3 });
+        }
+        p.curve(f, { color: __c('--curve','#2f6b4f'), width: 2.3 });
+        var y = f(x0);
+        p.vline(x0, { color: 'rgba(23,37,31,.3)', dash: [2, 3] });
+        p.seg(0, y, x0, y, { color: '#a04b2c', dash: [3, 3] });
+        p.dot(x0, y, { color: '#a04b2c', r: 4.5 });
+        p.dot(0, f(0), { color: __c('--ink','#17251f'), r: 3.5 });
+        var defs = { sinh: 'sinh', cosh: 'cosh', tanh: 'tanh' };
+        v.read.textContent = defs[m] + '(' + num(x0) + ') = ' + num(y);
+      });
+    }
+    draw();
+  }
+});
+/* ============================================================
+   Part 3 —— 数学分析衔接
+   ============================================================ */
+
+/* 3.1 极限与 ε-δ */
+addSection({
+  id: '3-1', part: '三 · 数分衔接', title: '极限与 ε-δ 直观',
+  html: `
+<p>函数 <span class="m">f(x)</span> 在 <span class="m">x → a</span> 时的极限是 <span class="m">L</span>，意思是：只要 <span class="m">x</span> 足够靠近 <span class="m">a</span>（但不必等于 <span class="m">a</span>），<span class="m">f(x)</span> 就可以任意接近 <span class="m">L</span>。写成</p>
+<div class="eq"><span class="tex" data-tex="\\lim_{x\\to a} f(x) = L"></span></div>
+<p>「任意接近」的严格翻译就是 <span class="m">ε-δ</span> 语言：</p>
+<div class="eq"><span class="tex" data-tex="\\forall\\,\\varepsilon>0,\\ \\exists\\,\\delta>0:\\quad 0&lt;|x-a|&lt;\\delta \\implies |f(x)-L|&lt;\\varepsilon"></span></div>
+<div class="def"><span class="label">定义（极限）</span>设 f 在 a 的某去心邻域内有定义。若对任意 ε &gt; 0，都存在 δ &gt; 0，使得当 0 &lt; |x − a| &lt; δ 时总有 |f(x) − L| &lt; ε，则称 x → a 时 f(x) 的极限为 L，记作 <span class="m">lim<sub>x→a</sub> f(x) = L</span>。用逻辑符号写：<span class="m">∀ε &gt; 0, ∃δ &gt; 0, ∀x (0 &lt; |x − a| &lt; δ ⇒ |f(x) − L| &lt; ε)</span>。</div>
+<p>看经典例子 <span class="m">f(x) = (x² − 1)/(x − 1)</span>。它在 <span class="m">x = 1</span> 处没有定义，但对 <span class="m">x ≠ 1</span> 可以约分成 <span class="m">x + 1</span>，所以 <span class="m">x → 1</span> 时极限是 <span class="m">2</span>。下面拖动 <span class="m">ε</span>（高度带）与 <span class="m">δ</span>（宽度带）：只要宽度带足够窄，曲线在带内的部分就完全落在高度带里。</p>
+<div class="viz" data-viz="eps"></div>
+<h3>极限不要求函数在该点有定义</h3>
+<p>这是极限和函数值的关键区别：<span class="m">x → a</span> 只关心 <span class="m">a</span> 附近，不关心 <span class="m">a</span> 本身。即使 <span class="m">f(a)</span> 不存在，或者存在但不等于 <span class="m">L</span>，极限仍可能是 <span class="m">L</span>。</p>
+<div class="example">
+  <span class="label">例 8</span>
+  求 <span class="m">lim<sub>x→2</sub> (x² − 4)/(x − 2)</span>。
+  <br><button class="reveal" type="button" data-target="a31" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a31">
+    <p><span class="m">x ≠ 2</span> 时 <span class="m">(x² − 4)/(x − 2) = (x − 2)(x + 2)/(x − 2) = x + 2</span>。</p>
+    <p>所以极限是 <span class="m">2 + 2 = 4</span>。注意原式在 <span class="m">x = 2</span> 处无定义，但极限照样存在。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="x ≠ 3 时上下同除 x − 3，得 x + 3，代入 x = 3 得 6。">
+  <p class="q"><span class="mark">小测</span><span class="m">lim<sub>x→3</sub> (x² − 9)/(x − 3)</span> 等于？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">0</button>
+    <button type="button" data-ok="0">3</button>
+    <button type="button" data-ok="1">6</button>
+    <button type="button" data-ok="0">不存在</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="eps"]'), { xmin: 0, xmax: 2, ymin: 1, ymax: 3 });
+    var p = v.plot;
+    var state = { eps: 0.5, delta: 0.35 };
+    var f = function(x){ return x === 1 ? NaN : (x * x - 1) / (x - 1); };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: 'ε（高度）', min: 0.1, max: 1, step: 0.05, value: 0.5, onInput: function(x){ state.eps = x; draw(); } });
+    addSlider(row, { label: 'δ（宽度）', min: 0.05, max: 1, step: 0.05, value: 0.35, onInput: function(x){ state.delta = x; draw(); } });
+    function draw(){
+      var e = state.eps, d = state.delta;
+      var ok = d <= e + 1e-9;
+      p.setDraw(function(){
+        p.bandY(2 - e, 2 + e, { color: ok ? __c('--curve','#2f6b4f') : '#a04b2c', alpha: .15 });
+        p.bandX(1 - d, 1 + d, { color: __c('--accent','#f1d84a'), alpha: .28 });
+        p.hline(2 + e, { color: ok ? __c('--curve','#2f6b4f') : '#a04b2c', dash: [6, 4], width: 1.3 });
+        p.hline(2 - e, { color: ok ? __c('--curve','#2f6b4f') : '#a04b2c', dash: [6, 4], width: 1.3 });
+        p.vline(1 - d, { color: __rgba('--ink',.55), dash: [4, 3], width: 1.3 });
+        p.vline(1 + d, { color: __rgba('--ink',.55), dash: [4, 3], width: 1.3 });
+        p.hline(2, { color: 'rgba(23,37,31,.3)', dash: [2, 3] });
+        p.vline(1, { color: 'rgba(23,37,31,.3)', dash: [2, 3] });
+        p.curve(f, { color: __c('--ink','#17251f'), width: 2.2 });
+        p.dot(1, 2, { open: true, color: '#a04b2c', r: 5 });
+        p.text(1, 2, ' 洞 (1, 2)', { color: '#a04b2c', dx: 8, dy: -6, italic: false, size: 12 });
+        v.read.textContent = 'ε = ' + num(e) + '   δ = ' + num(d) + '   |x−1| < δ ⇒ |f(x)−2| = |x−1| < ' + num(d) + (ok ? '  ✓ 满足' : '  ✗ 超出，需 δ ≤ ε');
+      });
+    }
+    draw();
+  }
+});
+
+/* 3.2 连续与间断点 */
+addSection({
+  id: '3-2', part: '三 · 数分衔接', title: '连续与间断点',
+  html: `
+<p>函数在 <span class="m">x = a</span> 连续，要同时满足三件事：<span class="m">f(a)</span> 有定义、极限 <span class="m">lim<sub>x→a</sub> f(x)</span> 存在、并且这个极限等于 <span class="m">f(a)</span>。只看左、右两侧的靠近方式，就得到<strong>左极限</strong>与<strong>右极限</strong>：</p>
+<div class="def"><span class="label">定义（连续）</span>设 f 在 a 的某邻域内有定义。若 <span class="m">lim<sub>x→a</sub> f(x) = f(a)</span>，即 ∀ε &gt; 0，∃δ &gt; 0，当 |x − a| &lt; δ 时 |f(x) − f(a)| &lt; ε，则称 f 在 x = a 处<strong>连续</strong>；在区间 I 上每一点都连续，就说 f 在 I 上连续。等价地，f 在 a 连续 ⟺ lim<sub>Δx→0</sub> Δy = 0（Δy = f(a + Δx) − f(a)）。</div>
+<div class="eq"><span class="tex" data-tex="\\lim_{x\\to a^-} f(x) \\quad\\text{与}\\quad \\lim_{x\\to a^+} f(x)"></span></div>
+<p>极限存在当且仅当左右极限都存在且相等。若不连续，就叫<strong>间断点</strong>，按左右极限的情形分几类。切换下面的类型，拖动 <span class="m">h</span> 让 <span class="m">x</span> 从两侧靠近断点：</p>
+<div class="viz" data-viz="disc"></div>
+<ul>
+  <li><strong>跳跃间断点</strong>：左右极限都存在但不等（图有台阶）。</li>
+  <li><strong>可去间断点</strong>：左右极限相等，但函数值缺失或不等（图上有洞或错点）。</li>
+  <li><strong>无穷间断点</strong>：至少一侧极限为 <span class="m">∞</span>（竖直渐近线）。</li>
+  <li><strong>振荡间断点</strong>：极限不存在也不趋于无穷，函数在附近来回振荡（如 <span class="m">sin(1/x)</span>）。</li>
+</ul>
+<div class="note"><b>经典反例：</b><span class="m">f(x) = (sin x)/x</span> 在 <span class="m">x = 0</span> 无定义，但左右极限都是 <span class="m">1</span>，属于可去间断点——补上 <span class="m">f(0) = 1</span> 就连续了。这就是「可去」的含义。</div>
+<div class="quiz" data-explain="左右极限都等于 2，只是 x = 1 处没有定义，属于可去间断点；补充 f(1) = 2 就能修复。">
+  <p class="q"><span class="mark">小测</span><span class="m">f(x) = (x² − 1)/(x − 1)</span> 在 <span class="m">x = 1</span> 处属于哪种间断点？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">跳跃间断点</button>
+    <button type="button" data-ok="1">可去间断点</button>
+    <button type="button" data-ok="0">无穷间断点</button>
+    <button type="button" data-ok="0">振荡间断点</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="disc"]'), { xmin: -1.5, xmax: 3.5, ymin: -4, ymax: 4 });
+    var p = v.plot;
+    var state = { mode: 'jump', h: 0.4 };
+    var funcs = {
+      jump: function(x){ return x < 1 ? x + 1 : x * x; },
+      removable: function(x){ return (x * x - 1) / (x - 1); },
+      infinite: function(x){ return x === 1 ? NaN : 1 / ((x - 1) * (x - 1)); },
+      osc: function(x){ return x === 1 ? NaN : Math.sin(1 / (x - 1)); }
+    };
+    addTabs(v.ctrl, [
+      { label: '跳跃', value: 'jump' },
+      { label: '可去', value: 'removable' },
+      { label: '无穷', value: 'infinite' },
+      { label: '振荡', value: 'osc' }
+    ], 0, function(val){ state.mode = val; draw(); });
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '靠近距离 h', min: 0.02, max: 1, step: 0.02, value: 0.4, onInput: function(x){ state.h = x; draw(); } });
+    function draw(){
+      var m = state.mode, h = state.h, f = funcs[m];
+      var xl = 1 - h, xr = 1 + h;
+      var yl = f(xl), yr = f(xr);
+      var txt;
+      if (m === 'jump') txt = '左极限 2，右极限 1，不相等 → 跳跃';
+      else if (m === 'removable') txt = '左极限 2，右极限 2，但 f(1) 无定义 → 可去';
+      else if (m === 'infinite') txt = '左右极限都是 +∞ → 无穷';
+      else txt = 'h = ' + num(h) + ' 时 f(1−h) = ' + num(yl) + '，f(1+h) = ' + num(yr) + '，来回振荡，极限不存在 → 振荡';
+      p.setDraw(function(){
+        p.vline(1, { color: 'rgba(160,75,44,.75)', dash: [5, 4], width: 1.4 });
+        if (m === 'osc'){
+          p.curve(f, { color: __c('--curve','#2f6b4f'), width: 1.5, a: -1.5, b: 0.94 });
+          p.curve(f, { color: __c('--curve','#2f6b4f'), width: 1.5, a: 1.06, b: 3.5 });
+        } else {
+          p.curve(f, { color: __c('--curve','#2f6b4f'), width: 2.2 });
+        }
+        if (m === 'jump'){
+          p.dot(1, 2, { open: true, color: __c('--curve','#2f6b4f'), r: 4.5 });
+          p.dot(1, 1, { color: '#3a5f8a', r: 4.5 });
+        } else if (m === 'removable'){
+          p.dot(1, 2, { open: true, color: '#a04b2c', r: 5 });
+        }
+        p.vline(xl, { color: 'rgba(23,37,31,.25)', dash: [2, 3] });
+        p.vline(xr, { color: 'rgba(23,37,31,.25)', dash: [2, 3] });
+        if (m === 'jump' || m === 'removable' || m === 'osc'){
+          if (isFinite(yl) && Math.abs(yl) < 4) p.dot(xl, yl, { color: __c('--ink','#17251f'), r: 3.5 });
+          if (isFinite(yr) && Math.abs(yr) < 4) p.dot(xr, yr, { color: __c('--ink','#17251f'), r: 3.5 });
+        }
+        v.read.textContent = txt;
+      });
+    }
+    draw();
+  }
+});
+
+/* 3.3 导数与切线 */
+addSection({
+  id: '3-3', part: '三 · 数分衔接', title: '导数与切线',
+  html: `
+<p>导数描述「某一瞬间的变化率」。在曲线 <span class="m">y = f(x)</span> 上取一点 <span class="m">x₀</span>，再取邻近的点 <span class="m">x₀ + h</span>，两点连线的斜率是平均变化率：</p>
+<div class="eq"><span class="tex" data-tex="\\frac{f(x_0+h)-f(x_0)}{h}"></span> <span class="tag">割线斜率</span></div>
+<p>让 <span class="m">h → 0</span>，割线绕 <span class="m">(x₀, f(x₀))</span> 旋转，最后贴上去的那条直线就是切线，它的斜率就是导数：</p>
+<div class="eq"><span class="tex" data-tex="f'(x_0) = \\lim_{h\\to 0}\\frac{f(x_0+h)-f(x_0)}{h}"></span></div>
+<div class="def"><span class="label">定义（导数）</span>设 f 在 x₀ 的某邻域内有定义。若极限 <span class="m">lim<sub>h→0</sub> [f(x₀ + h) − f(x₀)] / h</span> 存在，则称 f 在 x₀ 处<strong>可导</strong>，该极限记作 f′(x₀)。等价写法：<span class="m">f′(x₀) = lim<sub>x→x₀</sub> [f(x) − f(x₀)] / (x − x₀)</span>。左导数 f′₋(x₀) 与右导数 f′₊(x₀) 都存在且相等 ⟺ 可导。<strong>可导 ⇒ 连续</strong>，反之不然（如 |x| 在 x = 0 处连续但不可导）。</div>
+<p>下面拖动 <span class="m">x₀</span> 换切点、拖动 <span class="m">h</span> 把割线逼近切线。橙色是割线，深绿是切线。</p>
+<div class="viz" data-viz="deriv"></div>
+<h3>几何意义：三条读数</h3>
+<ul>
+  <li><span class="m">f′(x₀) &gt; 0</span>：曲线在该点上升；<span class="m">f′(x₀) &lt; 0</span>：下降；<span class="m">f′(x₀) = 0</span>：切线水平（可能是极值或拐点）。</li>
+  <li>切线方程：<span class="m">y − f(x₀) = f′(x₀)(x − x₀)</span>。</li>
+  <li>导数就是「瞬时速度」：路程的导数是速度，速度的导数是加速度。</li>
+</ul>
+<div class="example">
+  <span class="label">例 9</span>
+  求 <span class="m">f(x) = x³/3 − x</span> 在 <span class="m">x = 2</span> 处的导数与切线方程。
+  <br><button class="reveal" type="button" data-target="a33" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a33">
+    <p><span class="m">f′(x) = x² − 1</span>，所以 <span class="m">f′(2) = 4 − 1 = 3</span>。</p>
+    <p><span class="m">f(2) = 8/3 − 2 = 2/3</span>。切线：<span class="m">y − 2/3 = 3(x − 2)</span>，即 <span class="m">y = 3x − 16/3</span>。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="f′(x) = 2x，在 x = 3 处切线斜率是 6；又 f(3) = 9，所以 y − 9 = 6(x − 3)。">
+  <p class="q"><span class="mark">小测</span><span class="m">f(x) = x²</span> 在 <span class="m">x = 3</span> 处的切线方程是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">y = 6x</span></button>
+    <button type="button" data-ok="1"><span class="m">y = 6x − 9</span></button>
+    <button type="button" data-ok="0"><span class="m">y = 3x − 9</span></button>
+    <button type="button" data-ok="0"><span class="m">y = 6x + 9</span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="deriv"]'), { xmin: -2.6, xmax: 2.6, ymin: -3, ymax: 3 });
+    var p = v.plot;
+    var state = { x0: 1.1, h: 0.8 };
+    var f = function(x){ return x * x * x / 3 - x; };
+    var d = function(x){ return x * x - 1; };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '切点 x₀', min: -2.2, max: 2.2, step: 0.05, value: 1.1, onInput: function(x){ state.x0 = x; draw(); } });
+    addSlider(row, { label: '步长 h', min: 0.05, max: 1.6, step: 0.05, value: 0.8, onInput: function(x){ state.h = x; draw(); } });
+    function draw(){
+      var x0 = state.x0, h = state.h;
+      var y0 = f(x0);
+      var sec = (f(x0 + h) - y0) / h;
+      var tan = d(x0);
+      p.setDraw(function(){
+        p.curve(f, { color: __c('--ink','#17251f'), width: 2.2 });
+        // 割线
+        p.line(function(x){ return y0 + sec * (x - x0); }, { color: '#a04b2c', width: 1.5, dash: [6, 4] });
+        p.dot(x0 + h, f(x0 + h), { color: '#a04b2c', r: 4 });
+        p.seg(x0, y0, x0 + h, y0, { color: 'rgba(160,75,44,.4)', dash: [3, 3] });
+        p.seg(x0 + h, y0, x0 + h, f(x0 + h), { color: 'rgba(160,75,44,.4)', dash: [3, 3] });
+        // 切线
+        p.line(function(x){ return y0 + tan * (x - x0); }, { color: __c('--curve','#2f6b4f'), width: 2 });
+        p.dot(x0, y0, { color: __c('--ink','#17251f'), r: 5 });
+        v.read.textContent = 'x₀ = ' + num(x0) + '   割线斜率 = ' + num(sec) + '   切线斜率 f′(x₀) = ' + num(tan);
+      });
+    }
+    draw();
+  }
+});
+
+/* 3.4 单调、极值与中值定理 */
+addSection({
+  id: '3-4', part: '三 · 数分衔接', title: '单调性、极值与中值定理',
+  html: `
+<p>导数把「曲线怎么走」变成了「符号怎么变」。设 <span class="m">f</span> 在区间上可导，则：</p>
+<ul>
+  <li><span class="m">f′(x) &gt; 0</span> ⇒ 严格递增；<span class="m">f′(x) &lt; 0</span> ⇒ 严格递减。</li>
+  <li>若 <span class="m">f′(x₀) = 0</span>，且导数在 <span class="m">x₀</span> 两侧由正变负，<span class="m">x₀</span> 是<strong>极大值点</strong>；由负变正则是<strong>极小值点</strong>。</li>
+</ul>
+<div class="def"><span class="label">定理（拉格朗日中值定理）</span>若 f 在闭区间 [a, b] 上连续、在开区间 (a, b) 内可导，则存在 c ∈ (a, b)，使 <span class="m">f′(c) = [f(b) − f(a)] / (b − a)</span>。（罗尔定理：再加上 f(a) = f(b)，则存在 c 使 f′(c) = 0。）</div>
+<div class="eq"><span class="tex" data-tex="\\text{在 }(a,b)\\text{ 内存在 }c,\\ \\text{使}\\quad f'(c) = \\frac{f(b)-f(a)}{b-a}"></span></div>
+<p>几何说法：任意一段曲线弧，至少有一点的<strong>切线与两端点连线平行</strong>。看上图里的 <span class="m">f(x) = x³/3 − x</span>：拖动 <span class="m">a</span>、<span class="m">b</span> 选割线（橙色），程序会找一个 <span class="m">c</span>（橙点）使得该处切线（绿色）与割线平行。灰色竖线是两个驻点 <span class="m">x = ±1</span>。</p>
+<div class="viz" data-viz="mvt"></div>
+<h3>罗尔定理是特殊情形</h3>
+<p>若再要求 <span class="m">f(a) = f(b)</span>（割线水平），中值定理就变成罗尔定理：区间内必有一点导数为 0。把 <span class="m">a</span>、<span class="m">b</span> 拖到 <span class="m">−2</span> 和 <span class="m">2</span>（此时两端函数值恰好相等），会看到割线水平，而区间内的 <span class="m">c = ±1</span> 处切线也水平。</p>
+<div class="note"><b>驻点不一定是极值：</b>例如 <span class="m">x³</span> 在 <span class="m">0</span> 处导数为 0，但两侧都递增，不是极值。判断极值要看导数是否变号，而不是只看导数为 0。</div>
+<div class="quiz" data-explain="f′(x) = x² − 1 = (x − 1)(x + 1)，在 x = 1 处由负变正，是极小值点；在 x = −1 处由正变负，是极大值点。">
+  <p class="q"><span class="mark">小测</span><span class="m">f(x) = x³/3 − x</span> 的极小值点是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">x = −1</span></button>
+    <button type="button" data-ok="1"><span class="m">x = 1</span></button>
+    <button type="button" data-ok="0"><span class="m">x = 0</span></button>
+    <button type="button" data-ok="0">没有极小值点</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="mvt"]'), { xmin: -3.2, xmax: 3.2, ymin: -3, ymax: 4.5 });
+    var p = v.plot;
+    var state = { a: -1, b: 1.8 };
+    var f = function(x){ return x * x * x / 3 - x + 1; };
+    var d = function(x){ return x * x - 1; };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '左端点 a', min: -2.6, max: 2.6, step: 0.1, value: -1, onInput: function(x){ state.a = x; draw(); } });
+    addSlider(row, { label: '右端点 b', min: -2.6, max: 2.6, step: 0.1, value: 1.8, onInput: function(x){ state.b = x; draw(); } });
+    function draw(){
+      var a = Math.min(state.a, state.b), b = Math.max(state.a, state.b);
+      var slope = b > a ? (f(b) - f(a)) / (b - a) : 0;
+      var c = null;
+      if (b > a){
+        var N = 400, prevX = a, prevG = d(a) - slope;
+        for (var i = 1; i <= N; i++){
+          var x = a + (b - a) * i / N;
+          var g = d(x) - slope;
+          if (prevG === 0){ c = prevX; break; }
+          if (prevG * g < 0){ c = prevX + (x - prevX) * (-prevG) / (g - prevG); break; }
+          prevX = x; prevG = g;
+        }
+      }
+      p.setDraw(function(){
+        p.bandX(a, b, { color: __c('--accent','#f1d84a'), alpha: .16 });
+        // 驻点
+        p.vline(-1, { color: 'rgba(23,37,31,.25)', dash: [2, 3] });
+        p.vline(1, { color: 'rgba(23,37,31,.25)', dash: [2, 3] });
+        p.curve(f, { color: __c('--ink','#17251f'), width: 2.2 });
+        p.dot(-1, f(-1), { color: 'rgba(23,37,31,.6)', r: 3.5 });
+        p.dot(1, f(1), { color: 'rgba(23,37,31,.6)', r: 3.5 });
+        if (b > a){
+          p.seg(a, f(a), b, f(b), { color: '#a04b2c', width: 1.8 });
+          p.dot(a, f(a), { color: '#a04b2c', r: 4 });
+          p.dot(b, f(b), { color: '#a04b2c', r: 4 });
+        }
+        if (c !== null){
+          var yc = f(c);
+          p.line(function(x){ return yc + slope * (x - c); }, { color: __c('--curve','#2f6b4f'), width: 1.8 });
+          p.dot(c, yc, { color: __c('--curve','#2f6b4f'), r: 5 });
+          p.vline(c, { color: 'rgba(47,107,79,.4)', dash: [3, 3] });
+        }
+        v.read.textContent = '割线斜率 ' + num(slope) + (c !== null ? '   找到 c ≈ ' + num(c) + '，f′(c) = ' + num(d(c)) : '   这两点之间没有满足条件的 c（试着调大区间）');
+      });
+    }
+    draw();
+  }
+});
+
+/* 3.5 二阶导数与凹凸 */
+addSection({
+  id: '3-5', part: '三 · 数分衔接', title: '二阶导数与凹凸',
+  html: `
+<p>导数的导数 <span class="m">f″(x)</span> 描述斜率自己的变化。它决定曲线的<strong>弯曲方向</strong>：</p>
+<div class="def"><span class="label">定义（凸函数）</span>若对区间 I 内任意两点 x₁, x₂ 及任意 t ∈ (0, 1) 都有 <span class="m">f(t x₁ + (1 − t) x₂) ≤ t f(x₁) + (1 − t) f(x₂)</span>，则称 f 在 I 上是<strong>凸函数</strong>（下凸）；不等号反向则称凹函数。二阶可导时：f″ &gt; 0 ⇒ 凸，f″ &lt; 0 ⇒ 凹。</div>
+<div class="eq"><span class="tex" data-tex="f''(x)>0 \\implies \\text{凸（下凸，开口向上）};\\quad f''(x)&lt;0 \\implies \\text{凹（上凸，开口向下）}"></span></div>
+<p>几何上很好记：<span class="m">f″ &gt; 0</span> 的区间里，曲线总在切线的<strong>上方</strong>；<span class="m">f″ &lt; 0</span> 时，曲线总在切线的<strong>下方</strong>。凹凸发生改变的点叫<strong>拐点</strong>。</p>
+<p>下图 <span class="m">f(x) = x³/3 − x</span> 的二阶导数是 <span class="m">f″(x) = 2x</span>：<span class="m">x &lt; 0</span> 时上凸（淡红底），<span class="m">x &gt; 0</span> 时下凸（淡绿底），<span class="m">x = 0</span> 是拐点。拖动 <span class="m">x₀</span> 看切线相对曲线的位置。</p>
+<div class="viz" data-viz="concave"></div>
+<h3>用二阶导数判断极值</h3>
+<p>若 <span class="m">f′(x₀) = 0</span> 且 <span class="m">f″(x₀) &gt; 0</span>，则 <span class="m">x₀</span> 是极小值点（像碗底）；若 <span class="m">f″(x₀) &lt; 0</span>，则是极大值点（像山顶）。如果 <span class="m">f″(x₀) = 0</span>，这个方法失效，要回到一阶导数看变号。</p>
+<div class="quiz" data-explain="f″(x) = 6x，在 x = 1 处为正，说明曲线下凸；而 f′(1) = 3 > 0 说明在上升。">
+  <p class="q"><span class="mark">小测</span><span class="m">f(x) = x³</span> 的 <span class="m">f″(1)</span> 与曲线在 <span class="m">x = 1</span> 附近的凹凸是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">f″(1) = 3</span>，上凸</button>
+    <button type="button" data-ok="1"><span class="m">f″(1) = 6</span>，下凸</button>
+    <button type="button" data-ok="0"><span class="m">f″(1) = 1</span>，下凸</button>
+    <button type="button" data-ok="0"><span class="m">f″(1) = 6</span>，上凸</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="concave"]'), { xmin: -2.6, xmax: 2.6, ymin: -3, ymax: 3 });
+    var p = v.plot;
+    var state = { x0: 0.9 };
+    var f = function(x){ return x * x * x / 3 - x; };
+    var d = function(x){ return x * x - 1; };
+    var dd = function(x){ return 2 * x; };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '切点 x₀', min: -2.2, max: 2.2, step: 0.05, value: 0.9, onInput: function(x){ state.x0 = x; draw(); } });
+    function draw(){
+      var x0 = state.x0, y0 = f(x0), k = d(x0), d2 = dd(x0);
+      p.setDraw(function(){
+        p.bandX(-2.6, 0, { color: '#a04b2c', alpha: .07 });
+        p.bandX(0, 2.6, { color: __c('--curve','#2f6b4f'), alpha: .08 });
+        p.vline(0, { color: __rgba('--ink',.35), dash: [4, 4] });
+        p.curve(f, { color: __c('--ink','#17251f'), width: 2.2 });
+        p.line(function(x){ return y0 + k * (x - x0); }, { color: __c('--curve','#2f6b4f'), width: 2 });
+        p.dot(x0, y0, { color: __c('--curve','#2f6b4f'), r: 5 });
+        p.dot(0, 0, { color: '#a04b2c', r: 4 });
+        p.text(0, 0, ' 拐点 (0, 0)', { color: '#a04b2c', dx: 6, dy: -7, italic: false, size: 12 });
+        var side = d2 > 0.05 ? '曲线在切线上方（下凸）' : (d2 < -0.05 ? '曲线在切线下方（上凸）' : '拐点附近，切线穿过曲线');
+        v.read.textContent = 'x₀ = ' + num(x0) + '   f′(x₀) = ' + num(k) + '   f″(x₀) = ' + num(d2) + '   ' + side;
+      });
+    }
+    draw();
+  }
+});
+
+/* 3.6 渐近线与函数作图 */
+addSection({
+  id: '3-6', part: '三 · 数分衔接', title: '渐近线与函数作图',
+  html: `
+<p>作函数图像时，先找几条「远处的骨架」：</p>
+<ul>
+  <li><strong>竖直渐近线</strong> <span class="m">x = a</span>：当 <span class="m">x → a</span> 时 <span class="m">f(x) → ±∞</span>，通常出现在分母为零处。</li>
+  <li><strong>水平渐近线</strong> <span class="m">y = b</span>：当 <span class="m">x → ±∞</span> 时 <span class="m">f(x) → b</span>。</li>
+  <li><strong>斜渐近线</strong> <span class="m">y = kx + b</span>：当 <span class="m">x → ±∞</span> 时 <span class="m">f(x) − (kx + b) → 0</span>。</li>
+</ul>
+<p>看有理函数</p>
+<div class="eq"><span class="tex" data-tex="f(x) = \\frac{ax^2+1}{x-d}"></span></div>
+<p>分母在 <span class="m">x = d</span> 处为零，<span class="m">x = d</span> 是竖直渐近线；分子分母次数差 1，做多项式除法得</p>
+<div class="eq"><span class="tex" data-tex="f(x) = ax + ad + \\frac{1+ad^2}{x-d}"></span></div>
+<p>最后一项当 <span class="m">x → ±∞</span> 时趋于 0，所以 <span class="m">y = a x + a d</span> 是斜渐近线。拖动 <span class="m">a</span>、<span class="m">d</span> 看两条渐近线怎样跟着曲线走。</p>
+<div class="viz" data-viz="asym"></div>
+<h3>作图的一般顺序</h3>
+<ol>
+  <li>定义域、奇偶性、周期性。</li>
+  <li>与坐标轴的交点。</li>
+  <li>一阶导数 → 单调区间、极值点。</li>
+  <li>二阶导数 → 凹凸区间、拐点。</li>
+  <li>渐近线 → 给远处的曲线定方向。</li>
+</ol>
+<div class="quiz" data-explain="分子次数 2、分母次数 1，差 1，所以没有水平渐近线而有斜渐近线：做除法得 y = ax + ad。">
+  <p class="q"><span class="mark">小测</span>函数 <span class="m">f(x) = (a x² + 1)/(x − d)</span> 在 <span class="m">x → ±∞</span> 时的渐近线类型是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">只有水平渐近线</button>
+    <button type="button" data-ok="1">有斜渐近线，没有水平渐近线</button>
+    <button type="button" data-ok="0">两条竖直渐近线</button>
+    <button type="button" data-ok="0">没有渐近线</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="asym"]'), { xmin: -6, xmax: 6, ymin: -6, ymax: 6 });
+    var p = v.plot;
+    var state = { a: 1, d: 1 };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '二次项系数 a', min: 0.3, max: 2, step: 0.1, value: 1, onInput: function(x){ state.a = x; draw(); } });
+    addSlider(row, { label: '竖直渐近线 d', min: -2.5, max: 2.5, step: 0.25, value: 1, onInput: function(x){ state.d = x; draw(); } });
+    function draw(){
+      var a = state.a, d = state.d;
+      var f = function(x){ return x === d ? NaN : (a * x * x + 1) / (x - d); };
+      p.setDraw(function(){
+        p.vline(d, { color: '#a04b2c', dash: [6, 4], width: 1.5 });
+        p.line(function(x){ return a * x + a * d; }, { color: '#3a5f8a', dash: [7, 4], width: 1.5 });
+        p.curve(f, { color: __c('--curve','#2f6b4f'), width: 2.2, a: -6, b: d - 0.02 });
+        p.curve(f, { color: __c('--curve','#2f6b4f'), width: 2.2, a: d + 0.02, b: 6 });
+        p.text(d, 5.4, ' x = ' + num(d), { color: '#a04b2c', dx: 4, dy: 0, italic: false, size: 12 });
+        p.text(2.2, a * 2.2 + a * d, ' y = ' + num(a) + 'x ' + (a * d < 0 ? '− ' : '+ ') + num(Math.abs(a * d)), { color: '#3a5f8a', dx: 4, dy: -6, italic: false, size: 12 });
+        v.read.textContent = '竖直渐近线 x = ' + num(d) + '   斜渐近线 y = ' + num(a) + 'x ' + (a * d < 0 ? '− ' : '+ ') + num(Math.abs(a * d));
+      });
+    }
+    draw();
+  }
+});
+
+/* 3.7 泰勒展开与近似 */
+addSection({
+  id: '3-7', part: '三 · 数分衔接', title: '泰勒展开与近似',
+  html: `
+<p>多项式是最容易计算的函数。泰勒的想法是：用无穷多阶的导数信息，在一个点附近把函数「复制」成一个多项式。</p>
+<div class="def"><span class="label">定理（泰勒公式）</span>若 f 在 a 处有直到 n 阶的导数，则 <span class="m">f(x) = Σ<sub>k=0</sub><sup>n</sup> f<sup>(k)</sup>(a)/k! · (x − a)<sup>k</sup> + R<sub>n</sub>(x)</span>，其中 R<sub>n</sub>(x) = o((x − a)<sup>n</sup>)（佩亚诺余项）；若 f 在含 a 的区间上有 n+1 阶导数，还可写成 R<sub>n</sub>(x) = f<sup>(n+1)</sup>(ξ)/(n+1)! · (x − a)<sup>n+1</sup>，ξ 介于 a 与 x 之间（拉格朗日余项）。</div>
+<div class="eq"><span class="tex" data-tex="f(x) \\approx T_n(x) = \\sum_{k=0}^{n}\\frac{f^{(k)}(a)}{k!}(x-a)^k"></span></div>
+<p>在 <span class="m">a = 0</span> 时也叫麦克劳林展开。两个最重要的例子：</p>
+<div class="eq"><span class="tex" data-tex="\\sin x = x - \\frac{x^3}{3!} + \\frac{x^5}{5!} - \\frac{x^7}{7!} + \\cdots"></span></div>
+<div class="eq"><span class="tex" data-tex="e^x = 1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\cdots"></span></div>
+<p>下面拖动阶数 <span class="m">n</span>：项数越多，多项式在原点附近贴合得越远（但离原点太远仍然会跑偏）。拖动取样点 <span class="m">x₀</span> 看误差怎样随距离增大。</p>
+<div class="viz" data-viz="taylor"></div>
+<h3>余项与误差</h3>
+<p>泰勒公式的误差叫余项。拉格朗日余项形式是 <span class="m">R<sub>n</sub>(x) = f<sup>(n+1)</sup>(ξ)/(n+1)! · (x − a)<sup>n+1</sup></span>，其中 <span class="m">ξ</span> 介于 <span class="m">a</span> 与 <span class="m">x</span> 之间。它告诉我们：误差大概按 <span class="m">|x − a|<sup>n+1</sup></span> 的量级缩小，所以展开中心附近收敛得最快。</p>
+<div class="note"><b>和数分的联系：</b>泰勒展开是「用导数刻画函数」的极致形式，也是计算器算 <span class="m">sin</span>、<span class="m">eˣ</span> 的原理。</div>
+<div class="quiz" data-explain="sin x = x − x³/3! + x⁵/5! − …，三阶项系数是 −1/3! = −1/6。">
+  <p class="q"><span class="mark">小测</span><span class="m">sin x</span> 的泰勒展开中 <span class="m">x³</span> 的系数是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">1/6</span></button>
+    <button type="button" data-ok="1"><span class="m">−1/6</span></button>
+    <button type="button" data-ok="0"><span class="m">1/3</span></button>
+    <button type="button" data-ok="0"><span class="m">−1/3</span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="taylor"]'), { xmin: -6.4, xmax: 6.4, ymin: -3, ymax: 3 });
+    var p = v.plot;
+    var state = { mode: 'sin', n: 5, x0: 2 };
+    addTabs(v.ctrl, [
+      { label: 'sin x', value: 'sin' },
+      { label: 'eˣ', value: 'exp' }
+    ], 0, function(val){
+      state.mode = val;
+      if (val === 'exp'){ p.xmin = -3; p.xmax = 3; p.ymin = -2; p.ymax = 8; }
+      else { p.xmin = -6.4; p.xmax = 6.4; p.ymin = -3; p.ymax = 3; }
+      p.render();
+      draw();
+    });
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '阶数 n', min: 1, max: 15, step: 1, value: 5, fmt: function(x){ return String(Math.round(x)); }, onInput: function(x){ state.n = Math.round(x); draw(); } });
+    addSlider(row, { label: '取样 x₀', min: -3, max: 3, step: 0.05, value: 2, onInput: function(x){ state.x0 = x; draw(); } });
+    function fact(k){ var r = 1; for (var i = 2; i <= k; i++) r *= i; return r; }
+    function taylor(mode, n, x){
+      var s = 0;
+      if (mode === 'sin'){
+        for (var k = 0; k <= n; k++){
+          var pow = 2 * k + 1;
+          s += (k % 2 ? -1 : 1) * Math.pow(x, pow) / fact(pow);
+        }
+      } else {
+        for (var j = 0; j <= n; j++) s += Math.pow(x, j) / fact(j);
+      }
+      return s;
+    }
+    function draw(){
+      var m = state.mode, n = state.n, x0 = state.x0;
+      var f = m === 'sin' ? Math.sin : Math.exp;
+      var T = function(x){ return taylor(m, n, x); };
+      p.setDraw(function(){
+        p.curve(f, { color: 'rgba(23,37,31,.6)', width: 2, dash: [6, 4] });
+        p.curve(T, { color: __c('--curve','#2f6b4f'), width: 2.3 });
+        var y = T(x0), fy = f(x0);
+        if (isFinite(y) && Math.abs(y) < 30){
+          p.vline(x0, { color: 'rgba(23,37,31,.3)', dash: [2, 3] });
+          if (Math.abs(y) <= p.ymax && y >= p.ymin) p.dot(x0, y, { color: __c('--curve','#2f6b4f'), r: 4.5 });
+          if (fy <= p.ymax && fy >= p.ymin) p.dot(x0, fy, { color: __c('--ink','#17251f'), r: 4 });
+        }
+        v.read.textContent = (m === 'sin' ? 'sin' : 'e^x') + '  T_' + n + '(' + num(x0) + ') = ' + num(y) + '   真值 = ' + num(fy) + '   误差 = ' + num(fy - y);
+      });
+    }
+    draw();
+  }
+});
+
+/* 3.8 积分与面积 */
+addSection({
+  id: '3-8', part: '三 · 数分衔接', title: '积分与面积（微积分基本定理）',
+  html: `
+<p>把区间 <span class="m">[a, b]</span> 切成很多小段，每段用一个矩形近似曲边梯形的面积，再把它们加起来，就是<strong>黎曼和</strong>。切得越细，和越接近真实的面积：</p>
+<div class="def"><span class="label">定义（定积分·黎曼积分）</span>把 [a, b] 分成 n 个小区间，分点 a = x₀ &lt; x₁ &lt; ⋯ &lt; x<sub>n</sub> = b，记 Δx<sub>i</sub> = x<sub>i</sub> − x<sub>i−1</sub>，λ = max<sub>i</sub> Δx<sub>i</sub>，并在每个小区间上任取 ξ<sub>i</sub> ∈ [x<sub>i−1</sub>, x<sub>i</sub>]。若当 λ → 0 时黎曼和 Σ f(ξ<sub>i</sub>) Δx<sub>i</sub> 的极限存在、且与分法及 ξ<sub>i</sub> 的取法无关，则称 f 在 [a, b] 上<strong>可积</strong>，这个极限称为 f 在 [a, b] 上的<strong>定积分</strong>，记作 <span class="m">∫<sub>a</sub><sup>b</sup> f(x) dx = lim<sub>λ→0</sub> Σ<sub>i=1</sub><sup>n</sup> f(ξ<sub>i</sub>) Δx<sub>i</sub></span>。[a, b] 上的连续函数一定可积。</div>
+<div class="eq"><span class="tex" data-tex="\\int_a^b f(x)\\,dx = \\lim_{\\lambda\\to 0} \\sum_{i=1}^{n} f(\\xi_i)\\,\\Delta x_i,\\qquad \\lambda = \\max_i \\Delta x_i"></span></div>
+<p>而<strong>牛顿–莱布尼茨公式</strong>（微积分基本定理）把定积分和原函数连了起来：</p>
+<div class="def"><span class="label">定理（牛顿–莱布尼茨公式）</span>若 f 在闭区间 [a, b] 上连续，且 F 在 [a, b] 上满足 F′(x) = f(x)（F 是 f 的一个原函数），则 <span class="m">∫<sub>a</sub><sup>b</sup> f(x) dx = F(b) − F(a)</span>，也写作 <span class="m">[F(x)]<sub>a</sub><sup>b</sup></span>。它把「求面积」化成了「先找原函数、再作差」。</div>
+<div class="eq"><span class="tex" data-tex="\\int_a^b f(x)\\,dx = F(b) - F(a)"></span></div>
+<p>下面 <span class="m">f(x) = 0.3x² + 1</span>，原函数 <span class="m">F(x) = 0.1x³ + x</span>。拖动 <span class="m">a</span>、<span class="m">b</span> 选区间，拖动 <span class="m">n</span> 增加矩形个数，还能切换取左端点 / 中点 / 右端点。</p>
+<div class="viz" data-viz="riemann"></div>
+<h3>为什么「求导」和「求面积」是互逆的</h3>
+<p>设 <span class="m">A(x)</span> 是从 <span class="m">a</span> 到 <span class="m">x</span> 的累积面积。当 <span class="m">x</span> 增加一点点 <span class="m">Δx</span>，面积多出来一小条，约等于 <span class="m">f(x)Δx</span>。于是</p>
+<div class="eq"><span class="tex" data-tex="A'(x) = \\lim_{\\Delta x\\to 0}\\frac{A(x+\\Delta x)-A(x)}{\\Delta x} = f(x)"></span></div>
+<p>由此得到完整证明：A′(x) = f(x) 说明 A 也是 f 的一个原函数，因此 A(x) = F(x) + C。由 A(a) = 0 得 C = −F(a)，于是 A(x) = F(x) − F(a)；取 x = b 正是牛顿–莱布尼茨公式。</p>
+<p>所以累积面积函数的导数正好是原来的函数 <span class="m">f</span>。这条互逆关系是整个微积分的枢纽：求导容易、求面积难，就反过来先找原函数。</p>
+<div class="example">
+  <span class="label">例 10</span>
+  用基本定理计算 <span class="m">∫<sub>0</sub><sup>3</sup> (0.3x² + 1) dx</span>。
+  <br><button class="reveal" type="button" data-target="a38" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a38">
+    <p>原函数 <span class="m">F(x) = 0.1x³ + x</span>。于是</p>
+    <p><span class="m">F(3) − F(0) = (0.1×27 + 3) − 0 = 2.7 + 3 = 5.7</span>。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="∫₀² 2x dx = [x²]₀² = 4 − 0 = 4。">
+  <p class="q"><span class="mark">小测</span><span class="m">∫<sub>0</sub><sup>2</sup> 2x dx</span> 等于？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">2</button>
+    <button type="button" data-ok="1">4</button>
+    <button type="button" data-ok="0">6</button>
+    <button type="button" data-ok="0">8</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="riemann"]'), { xmin: -1, xmax: 3.2, ymin: -0.5, ymax: 5 });
+    var p = v.plot;
+    var state = { a: 0, b: 3, n: 8, mode: 'mid' };
+    var f = function(x){ return 0.3 * x * x + 1; };
+    var F = function(x){ return 0.1 * x * x * x + x; };
+    addTabs(v.ctrl, [
+      { label: '左端点', value: 'left' },
+      { label: '中点', value: 'mid' },
+      { label: '右端点', value: 'right' }
+    ], 1, function(val){ state.mode = val; draw(); });
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '下限 a', min: -1, max: 2, step: 0.1, value: 0, onInput: function(x){ state.a = x; draw(); } });
+    addSlider(row, { label: '上限 b', min: 0.5, max: 3, step: 0.1, value: 3, onInput: function(x){ state.b = x; draw(); } });
+    addSlider(row, { label: '分割数 n', min: 1, max: 40, step: 1, value: 8, fmt: function(x){ return String(Math.round(x)); }, onInput: function(x){ state.n = Math.round(x); draw(); } });
+    function draw(){
+      var a = Math.min(state.a, state.b), b = Math.max(state.a, state.b);
+      var n = state.n, dx = (b - a) / n;
+      var sum = 0;
+      for (var q = 0; q < n; q++){
+        var xl2 = a + q * dx;
+        var xi2 = state.mode === 'left' ? xl2 : state.mode === 'right' ? xl2 + dx : xl2 + dx / 2;
+        sum += f(xi2) * dx;
+      }
+      var exact = F(b) - F(a);
+      p.setDraw(function(){
+        p.curve(f, { color: __c('--ink','#17251f'), width: 2.2 });
+        for (var i = 0; i < n; i++){
+          var xl = a + i * dx;
+          var xi = state.mode === 'left' ? xl : state.mode === 'right' ? xl + dx : xl + dx / 2;
+          var h = f(xi);
+          p.rect(xl, 0, xl + dx, h, { fill: 'rgba(47,107,79,.15)', stroke: 'rgba(47,107,79,.42)' });
+        }
+        p.vline(a, { color: '#a04b2c', dash: [4, 3], width: 1.2 });
+        p.vline(b, { color: '#a04b2c', dash: [4, 3], width: 1.2 });
+        v.read.textContent = 'n = ' + n + '   黎曼和 = ' + num(sum) + '   精确值 F(b) − F(a) = ' + num(exact) + '   误差 = ' + num(exact - sum);
+      });
+    }
+    draw();
+  }
+});
+
+/* 3.9 简单级数与收敛 */
+addSection({
+  id: '3-9', part: '三 · 数分衔接', title: '简单级数与收敛',
+  html: `
+<p>把一列数无穷相加 <span class="m">Σ a<sub>k</sub></span>，先看前 <span class="m">n</span> 项的和 <span class="m">S<sub>n</sub></span>（部分和）。如果 <span class="m">S<sub>n</sub></span> 随 <span class="m">n → ∞</span> 趋于一个有限的数 <span class="m">S</span>，就说级数<strong>收敛</strong>于 <span class="m">S</span>；否则说<strong>发散</strong>。</p>
+<div class="def"><span class="label">定义（收敛）</span>记部分和 S<sub>n</sub> = a₁ + a₂ + ⋯ + a<sub>n</sub>。若 <span class="m">lim<sub>n→∞</sub> S<sub>n</sub> = S</span> 存在且为有限数，则称级数 <span class="m">Σ a<sub>k</sub></span> <strong>收敛</strong>，记 <span class="m">Σ<sub>k=1</sub><sup>∞</sup> a<sub>k</sub> = S</span>（S 称为级数的和）；否则称<strong>发散</strong>。</div>
+<h3>几何级数</h3>
+<div class="eq"><span class="tex" data-tex="\\sum_{k=0}^{\\infty} r^k = \\frac{1}{1-r}\\qquad (|r|&lt;1)"></span></div>
+<p>当 <span class="m">|r| ≥ 1</span> 时部分和不会停在有限数上，级数发散。下面拖动 <span class="m">r</span> 与 <span class="m">n</span>：点列是部分和，虚线是极限 <span class="m">1/(1 − r)</span>。</p>
+<div class="viz" data-viz="series"></div>
+<h3>调和级数与 p-级数</h3>
+<p>另一个重要成员是 <span class="m">Σ 1/k</span>：每一项都趋于 0，但加得足够慢，部分和其实会无限增长（发散）。把它和 <span class="m">Σ 1/k²</span> 对比：后者收敛，而且极限正好是 <span class="m">π²/6 ≈ 1.6449</span>——这就是著名的巴塞尔问题。切换类型看部分和曲线。</p>
+<div class="note"><b>收敛的必要条件：</b><span class="m">Σ a<sub>k</sub></span> 收敛必有 <span class="m">a<sub>k</sub> → 0</span>；但反过来不成立，调和级数就是反例（<span class="m">1/k → 0</span> 却发散）。</div>
+<div class="quiz" data-explain="几何级数当且仅当 |r| < 1 时收敛，极限为 1/(1 − r)；r = 1/2 时和为 2，r = 2 时部分和爆炸发散。">
+  <p class="q"><span class="mark">小测</span>几何级数 <span class="m">Σ r<sup>k</sup></span> 收敛的条件是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">r &gt; 0</span></button>
+    <button type="button" data-ok="1"><span class="m">|r| &lt; 1</span></button>
+    <button type="button" data-ok="0"><span class="m">r &lt; 1</span></button>
+    <button type="button" data-ok="0">对所有 <span class="m">r</span> 都收敛</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="series"]'), { xmin: 0, xmax: 30, ymin: 0, ymax: 4 });
+    var p = v.plot;
+    var state = { mode: 'geom', r: 0.5, n: 12 };
+    var rSl;
+    addTabs(v.ctrl, [
+      { label: '几何级数 rᵏ', value: 'geom' },
+      { label: '调和级数 1/k', value: 'harm' },
+      { label: '平方倒数和 1/k²', value: 'p2' }
+    ], 0, function(val){ state.mode = val; draw(); });
+    var row = sliderRow(v.ctrl);
+    rSl = addSlider(row, { label: '公比 r', min: -0.9, max: 0.9, step: 0.05, value: 0.5, onInput: function(x){ state.r = x; draw(); } });
+    addSlider(row, { label: '项数 n', min: 1, max: 30, step: 1, value: 12, fmt: function(x){ return String(Math.round(x)); }, onInput: function(x){ state.n = Math.round(x); draw(); } });
+    function draw(){
+      var m = state.mode, n = state.n, r = state.r;
+      var sums = [], limit = null, label = '';
+      if (m === 'geom'){
+        if (rSl) rSl.input.parentElement.style.visibility = 'visible';
+        var s = 0;
+        for (var k = 0; k <= n; k++){ s += Math.pow(r, k); sums.push({ x: k, y: s }); }
+        if (Math.abs(r) < 1) limit = 1 / (1 - r);
+        p.xmin = 0; p.xmax = Math.max(10, n + 1);
+        p.ymin = Math.min(-1, limit !== null ? 0 : 0); p.ymax = Math.max(3, Math.abs(sums[sums.length - 1].y) * 1.15 + 1);
+        label = 'S_' + n + ' = ' + num(s);
+      } else if (m === 'harm'){
+        if (rSl) rSl.input.parentElement.style.visibility = 'hidden';
+        var sh = 0;
+        for (var i = 1; i <= n; i++){ sh += 1 / i; sums.push({ x: i, y: sh }); }
+        p.xmin = 0; p.xmax = Math.max(10, n + 1);
+        p.ymin = 0; p.ymax = Math.max(3, Math.ceil(sh + 1));
+        label = 'S_' + n + ' = ' + num(sh) + '（继续增大，发散）';
+      } else {
+        if (rSl) rSl.input.parentElement.style.visibility = 'hidden';
+        var sp = 0;
+        for (var j = 1; j <= n; j++){ sp += 1 / (j * j); sums.push({ x: j, y: sp }); }
+        limit = Math.PI * Math.PI / 6;
+        p.xmin = 0; p.xmax = Math.max(10, n + 1);
+        p.ymin = 0; p.ymax = 2;
+        label = 'S_' + n + ' = ' + num(sp) + '   极限 π²/6 ≈ 1.6449';
+      }
+      p.render();
+      p.setDraw(function(){
+        if (limit !== null){
+          p.hline(limit, { color: '#a04b2c', dash: [6, 4], width: 1.4 });
+          if (limit > p.ymin && limit < p.ymax) p.text(p.xmax * 0.62, limit, ' 极限 = ' + num(limit), { color: '#a04b2c', dx: 0, dy: -6, italic: false, size: 12 });
+        }
+        p.curve(function(x){
+          if (sums.length === 0) return NaN;
+          var first = sums[0].x, last = sums[sums.length - 1].x;
+          if (x < first || x > last) return NaN;
+          var i0 = Math.floor(x - first);
+          if (i0 >= sums.length - 1) return sums[sums.length - 1].y;
+          var frac = x - first - i0;
+          return sums[i0].y + (sums[i0 + 1].y - sums[i0].y) * frac;
+        }, { color: __c('--curve','#2f6b4f'), width: 2 });
+        for (var t = 0; t < sums.length; t++) p.dot(sums[t].x, sums[t].y, { color: __c('--curve','#2f6b4f'), r: 2.6 });
+        var last = sums[sums.length - 1];
+        p.text(last.x, last.y, ' ' + num(last.y), { color: __c('--ink','#17251f'), dx: 5, dy: -6, italic: false, size: 11 });
+        v.read.textContent = label;
+      });
+    }
+    draw();
+  }
+});
+
+/* ============================================================
+   Part 4 —— 超越与微积分
+   ============================================================ */
+
+/* 4.1 求导法则与导数表 */
+addSection({
+  id: '4-1', part: '四 · 超越与微积分', title: '求导法则与导数表',
+  html: `
+<p>只用极限定义求导太慢。实际计算靠的是几条<strong>运算法则</strong>，再加上一张常见函数的导数表，就能把复杂函数拆开来求导。</p>
+<div class="eq"><span class="tex" data-tex="(f \\pm g)' = f' \\pm g'"></span></div>
+<div class="eq"><span class="tex" data-tex="(fg)' = f'g + fg'"></span> <span class="tag">积法则</span></div>
+<div class="eq"><span class="tex" data-tex="\\left(\\frac{f}{g}\\right)' = \\frac{f'g - fg'}{g^2}"></span> <span class="tag">商法则</span></div>
+<div class="eq"><span class="tex" data-tex="\\big[f(g(x))\\big]' = f'(g(x))\\cdot g'(x)"></span> <span class="tag">链式法则</span></div>
+<p>积法则不是「导数的积」，而是两项交叉相加；商法则分子是「上导下不导减上不导下导」，分母平方；链式法则则是「外层导数乘内层导数」，从外往内一层层剥。</p>
+<h3>常见导数表</h3>
+<ul>
+  <li><span class="m">(x<sup>a</sup>)′ = a x<sup>a−1</sup></span>，<span class="m">(e<sup>x</sup>)′ = e<sup>x</sup></span>，<span class="m">(ln x)′ = 1/x</span></li>
+  <li><span class="m">(sin x)′ = cos x</span>，<span class="m">(cos x)′ = −sin x</span>，<span class="m">(tan x)′ = 1/cos²x</span></li>
+  <li><span class="m">(arcsin x)′ = 1/√(1 − x²)</span>，<span class="m">(arctan x)′ = 1/(1 + x²)</span></li>
+</ul>
+<p>下面切换三种法则，拖动参数 <span class="m">a</span> 与切点 <span class="m">x₀</span>：绿色是公式算出的切线，读数里把「数值斜率」和「公式导数」并排放，两者应当一致。</p>
+<div class="viz" data-viz="drules"></div>
+<div class="example">
+  <span class="label">例 11</span>
+  用积法则求 <span class="m">f(x) = x e<sup>x</sup></span> 的导数。
+  <br><button class="reveal" type="button" data-target="a41" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a41">
+    <p>取 <span class="m">u = x</span>，<span class="m">v = e<sup>x</sup></span>，则 <span class="m">u′ = 1</span>，<span class="m">v′ = e<sup>x</sup></span>。</p>
+    <p><span class="m">f′(x) = 1 · e<sup>x</sup> + x · e<sup>x</sup> = (1 + x) e<sup>x</sup></span>。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="积法则：(x eˣ)′ = 1·eˣ + x·eˣ = (1 + x)eˣ；链式法则用于 eᵍ⁽ˣ⁾ 时要乘内层导数，别漏。">
+  <p class="q"><span class="mark">小测</span><span class="m">(x e<sup>x</sup>)′</span> 等于？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">e<sup>x</sup></span></button>
+    <button type="button" data-ok="1"><span class="m">(1 + x) e<sup>x</sup></span></button>
+    <button type="button" data-ok="0"><span class="m">x e<sup>x</sup></span></button>
+    <button type="button" data-ok="0"><span class="m">e<sup>x</sup> + 1</span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="drules"]'), { xmin: -2, xmax: 1.6, ymin: -4, ymax: 14 });
+    var p = v.plot;
+    var state = { mode: 'prod', a: 1, x0: 0.5 };
+    var modes = {
+      prod: {
+        view: { xmin: -2, xmax: 1.6, ymin: -4, ymax: 14 },
+        ar: [0.3, 2], xr: [-1.8, 1.3],
+        f: function(x, a){ return (x * x + a) * Math.exp(x); },
+        d: function(x, a){ return (x * x + 2 * x + a) * Math.exp(x); },
+        name: '(x² + a) eˣ'
+      },
+      quot: {
+        view: { xmin: -3, xmax: 3, ymin: -2.5, ymax: 2.5 },
+        ar: [0.3, 2], xr: [-2.5, 2.5],
+        f: function(x, a){ return (a * x + 1) / (x * x + 1); },
+        d: function(x, a){
+          var den = x * x + 1;
+          return (a * den - (a * x + 1) * 2 * x) / (den * den);
+        },
+        name: '(a x + 1) / (x² + 1)'
+      },
+      chain: {
+        view: { xmin: -2, xmax: 2, ymin: -2, ymax: 8 },
+        ar: [0.3, 1.2], xr: [-1.6, 1.4],
+        f: function(x, a){ return Math.exp(a * x); },
+        d: function(x, a){ return a * Math.exp(a * x); },
+        name: 'e^(a x)'
+      }
+    };
+    addTabs(v.ctrl, [
+      { label: '积法则', value: 'prod' },
+      { label: '商法则', value: 'quot' },
+      { label: '链式法则', value: 'chain' }
+    ], 0, function(val){
+      state.mode = val;
+      var md = modes[val], vw = md.view;
+      p.xmin = vw.xmin; p.xmax = vw.xmax; p.ymin = vw.ymin; p.ymax = vw.ymax;
+      p.render();
+      if (aSl && xSl){
+        aSl.input.min = md.ar[0]; aSl.input.max = md.ar[1];
+        xSl.input.min = md.xr[0]; xSl.input.max = md.xr[1];
+        state.a = Math.min(md.ar[1], Math.max(md.ar[0], state.a));
+        state.x0 = Math.min(md.xr[1], Math.max(md.xr[0], state.x0));
+        aSl.set(state.a); xSl.set(state.x0);
+      }
+      draw();
+    });
+    var aSl, xSl;
+    var row = sliderRow(v.ctrl);
+    aSl = addSlider(row, { label: '参数 a', min: 0.3, max: 2, step: 0.1, value: 1, onInput: function(x){ state.a = x; draw(); } });
+    xSl = addSlider(row, { label: '切点 x₀', min: -1.8, max: 1.3, step: 0.05, value: 0.5, onInput: function(x){ state.x0 = x; draw(); } });
+    function draw(){
+      var m = modes[state.mode], a = state.a, x0 = state.x0;
+      var f = function(x){ return m.f(x, a); };
+      var d = function(x){ return m.d(x, a); };
+      var y0 = f(x0), k = d(x0), h = 1e-4;
+      var numSlope = (f(x0 + h) - f(x0 - h)) / (2 * h);
+      p.setDraw(function(){
+        p.curve(f, { color: __c('--ink','#17251f'), width: 2.2 });
+        p.line(function(x){ return y0 + k * (x - x0); }, { color: __c('--curve','#2f6b4f'), width: 2 });
+        p.dot(x0, y0, { color: __c('--curve','#2f6b4f'), r: 5 });
+        v.read.textContent = 'f(x) = ' + m.name + '   f(x₀) = ' + num(y0) + '   数值斜率 ' + num(numSlope) + '   公式 f′(x₀) = ' + num(k);
+      });
+    }
+    draw();
+  }
+});
+
+/* 4.2 不定积分与换元法 */
+addSection({
+  id: '4-2', part: '四 · 超越与微积分', title: '不定积分与换元法',
+  html: `
+<p>求导是把函数变得「更尖锐」，求积分是反过来问：<strong>谁的导数是它</strong>。这样的函数叫<strong>原函数</strong>，全体原函数写成不定积分，末尾的 <span class="m">+ C</span> 表示它们只差一个常数：</p>
+<div class="def"><span class="label">定义（原函数与不定积分）</span>设 f 定义在区间 I 上。若 F′(x) = f(x) 对一切 x ∈ I 成立，则称 F 为 f 在 I 上的一个<strong>原函数</strong>。f 的全体原函数记作 <strong>不定积分</strong> <span class="m">∫ f(x) dx = F(x) + C</span>（C 为任意常数）：任意两个原函数只差一个常数。</div>
+<div class="eq"><span class="tex" data-tex="\\int f(x)\\,dx = F(x) + C \\iff F'(x) = f(x)"></span></div>
+<p>导数表倒过来读，就是基本积分表：</p>
+<ul>
+  <li><span class="m">∫ x<sup>a</sup> dx = x<sup>a+1</sup>/(a+1) + C</span>（<span class="m">a ≠ −1</span>）；<span class="m">∫ x<sup>−1</sup> dx = ln|x| + C</span></li>
+  <li><span class="m">∫ e<sup>x</sup> dx = e<sup>x</sup> + C</span>，<span class="m">∫ cos x dx = sin x + C</span>，<span class="m">∫ sin x dx = −cos x + C</span></li>
+</ul>
+<h3>换元法：把链式法则倒过来</h3>
+<p>链式法则说 <span class="m">[F(g(x))]′ = F′(g(x)) g′(x)</span>。两边积分，就得到换元公式：令 <span class="m">u = g(x)</span>，<span class="m">du = g′(x) dx</span>，</p>
+<div class="eq"><span class="tex" data-tex="\\int f(g(x))\\,g'(x)\\,dx = \\int f(u)\\,du"></span></div>
+<p>直观上，就是把「内层函数的导数」凑进微分里。例如 <span class="m">∫ 2x e<sup>x²</sup> dx</span>，注意到 <span class="m">(x²)′ = 2x</span>，令 <span class="m">u = x²</span>，就化为 <span class="m">∫ e<sup>u</sup> du = e<sup>x²</sup> + C</span>。</p>
+<p>下图切换被积函数，拖动 <span class="m">C</span> 把整族原函数上下平移；虚线是 <span class="m">f</span>，绿色切线表示原函数在该点的斜率正好等于 <span class="m">f(x₀)</span>。</p>
+<div class="viz" data-viz="anti"></div>
+<div class="example">
+  <span class="label">例 12</span>
+  求 <span class="m">∫ 2x (x² + 1)⁵ dx</span>。
+  <br><button class="reveal" type="button" data-target="a42" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a42">
+    <p>令 <span class="m">u = x² + 1</span>，则 <span class="m">du = 2x dx</span>，原式 <span class="m">= ∫ u⁵ du = u⁶/6 + C</span>。</p>
+    <p>代回：<span class="m">(x² + 1)⁶ / 6 + C</span>。验证：对结果求导正好得到 <span class="m">2x (x² + 1)⁵</span>。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="令 u = x²，du = 2x dx，∫ 2x eˣ² dx = ∫ eᵘ du = eᵘ + C = eˣ² + C。">
+  <p class="q"><span class="mark">小测</span><span class="m">∫ 2x e<sup>x²</sup> dx</span> 等于？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">2e<sup>x²</sup> + C</span></button>
+    <button type="button" data-ok="1"><span class="m">e<sup>x²</sup> + C</span></button>
+    <button type="button" data-ok="0"><span class="m">x² e<sup>x²</sup> + C</span></button>
+    <button type="button" data-ok="0"><span class="m">e<sup>2x</sup> + C</span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="anti"]'), { xmin: -3, xmax: 3, ymin: -5, ymax: 11 });
+    var p = v.plot;
+    var state = { mode: 'poly', C: 0, k: 0.8, x0: 0.8 };
+    var modes = {
+      poly: {
+        view: { xmin: -3, xmax: 3, ymin: -5, ymax: 11 },
+        xr: [-2.5, 2.5],
+        f: function(x, k){ return 2 * x; },
+        F: function(x, k){ return x * x; },
+        name: 'f(x) = 2x，F(x) = x²'
+      },
+      exp: {
+        view: { xmin: -3, xmax: 3, ymin: -5, ymax: 11 },
+        xr: [-2, 2],
+        f: function(x, k){ return k * Math.exp(k * x); },
+        F: function(x, k){ return Math.exp(k * x); },
+        name: 'f(x) = k e^(kx)，F(x) = e^(kx)'
+      },
+      chain: {
+        view: { xmin: -1.6, xmax: 1.6, ymin: -5, ymax: 11 },
+        xr: [-1.4, 1.4],
+        f: function(x, k){ return 2 * x * Math.exp(x * x); },
+        F: function(x, k){ return Math.exp(x * x); },
+        name: 'f(x) = 2x e^(x²)，F(x) = e^(x²)'
+      }
+    };
+    addTabs(v.ctrl, [
+      { label: '2x', value: 'poly' },
+      { label: 'k e^(kx)', value: 'exp' },
+      { label: '2x e^(x²)', value: 'chain' }
+    ], 0, function(val){
+      state.mode = val;
+      var md = modes[val], vw = md.view;
+      p.xmin = vw.xmin; p.xmax = vw.xmax; p.ymin = vw.ymin; p.ymax = vw.ymax;
+      p.render();
+      if (xSl){
+        xSl.input.min = md.xr[0]; xSl.input.max = md.xr[1];
+        state.x0 = Math.min(md.xr[1], Math.max(md.xr[0], state.x0));
+        xSl.set(state.x0);
+      }
+      draw();
+    });
+    var xSl;
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '常数 C', min: -3, max: 3, step: 0.25, value: 0, onInput: function(x){ state.C = x; draw(); } });
+    addSlider(row, { label: '参数 k', min: 0.3, max: 1, step: 0.05, value: 0.8, onInput: function(x){ state.k = x; draw(); } });
+    xSl = addSlider(row, { label: '切点 x₀', min: -2.5, max: 2.5, step: 0.05, value: 0.8, onInput: function(x){ state.x0 = x; draw(); } });
+    function draw(){
+      var m = modes[state.mode], k = state.k, C = state.C, x0 = state.x0;
+      var f = function(x){ return m.f(x, k); };
+      var F = function(x){ return m.F(x, k) + C; };
+      var Fm = function(x){ return m.F(x, k) + C - 2; };
+      var Fp = function(x){ return m.F(x, k) + C + 2; };
+      var y0 = F(x0), slope = f(x0);
+      p.setDraw(function(){
+        p.curve(Fm, { color: 'rgba(47,107,79,.22)', width: 1.5 });
+        p.curve(Fp, { color: 'rgba(47,107,79,.22)', width: 1.5 });
+        p.curve(F, { color: __c('--curve','#2f6b4f'), width: 2.4 });
+        p.curve(f, { color: '#a04b2c', width: 1.8, dash: [6, 4] });
+        p.line(function(x){ return y0 + slope * (x - x0); }, { color: '#3a5f8a', width: 1.6 });
+        p.dot(x0, y0, { color: '#3a5f8a', r: 4.5 });
+        v.read.textContent = m.name + '   F(x₀) = ' + num(y0) + '   F′(x₀) = ' + num(slope);
+      });
+    }
+    draw();
+  }
+});
+
+/* 4.3 定积分的性质与应用 */
+addSection({
+  id: '4-3', part: '四 · 超越与微积分', title: '定积分的性质与应用',
+  html: `
+<p>定积分 <span class="m">∫<sub>a</sub><sup>b</sup> f(x) dx</span> 是一个数，不是函数。它满足几条和求和完全一致的性质：</p>
+<div class="eq"><span class="tex" data-tex="\\int_a^b (\\alpha f + \\beta g)\\,dx = \\alpha\\int_a^b f\\,dx + \\beta\\int_a^b g\\,dx"></span></div>
+<div class="eq"><span class="tex" data-tex="\\int_a^b f\\,dx = \\int_a^c f\\,dx + \\int_c^b f\\,dx \\qquad \\int_a^b f\\,dx = -\\int_b^a f\\,dx"></span></div>
+<p>若在区间上 <span class="m">f(x) ≥ g(x)</span>，则 <span class="m">∫<sub>a</sub><sup>b</sup> f dx ≥ ∫<sub>a</sub><sup>b</sup> g dx</span>（比较性质）。这些性质都来自「矩形面积可以合并、可以取负号」。</p>
+<h3>应用一：净面积与总面积</h3>
+<p>曲线在 <span class="m">x</span> 轴下方时，黎曼和给出的「面积」是<strong>负的</strong>。因此定积分算的是<strong>有向面积</strong>（净面积）：</p>
+<div class="eq"><span class="tex" data-tex="\\text{净面积} = \\int_a^b f(x)\\,dx \\qquad \\text{总面积} = \\int_a^b |f(x)|\\,dx"></span></div>
+<p>下图 <span class="m">f(x) = x² − a</span>，在 <span class="m">[−b, b]</span> 上：绿色是正的部分，红棕色是负的部分。拖动 <span class="m">a</span> 让曲线上下移，观察净面积怎样被正负抵消。</p>
+<div class="viz" data-viz="defint"></div>
+<h3>应用二：累积与微积分基本定理</h3>
+<p>把上限 <span class="m">b</span> 换成变量 <span class="m">x</span>，定义<strong>累积函数</strong> <span class="m">A(x) = ∫<sub>a</sub><sup>x</sup> f(t) dt</span>，则</p>
+<div class="eq"><span class="tex" data-tex="A'(x) = f(x)"></span></div>
+<p>这就是微积分基本定理的另一半：积分和求导互逆。物理上也很直接：速度 <span class="m">v(t)</span> 的定积分是<strong>位移</strong>（可正可负），而 <span class="m">∫ |v(t)| dt</span> 才是<strong>路程</strong>。</p>
+<div class="quiz" data-explain="由性质，∫₀² 3x² dx = [x³]₀² = 8 − 0 = 8；先找原函数再代端点。">
+  <p class="q"><span class="mark">小测</span><span class="m">∫<sub>0</sub><sup>2</sup> 3x² dx</span> 等于？</p>
+  <div class="opts">
+    <button type="button" data-ok="0">4</button>
+    <button type="button" data-ok="1">8</button>
+    <button type="button" data-ok="0">12</button>
+    <button type="button" data-ok="0">6</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="defint"]'), { xmin: -2.5, xmax: 2.5, ymin: -2.5, ymax: 5 });
+    var p = v.plot;
+    var state = { a: 1, b: 2 };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '平移 a（f = x² − a）', min: -1, max: 4, step: 0.1, value: 1, onInput: function(x){ state.a = x; draw(); } });
+    addSlider(row, { label: '区间半宽 b', min: 0.2, max: 2.4, step: 0.05, value: 2, onInput: function(x){ state.b = x; draw(); } });
+    function draw(){
+      var a = state.a, b = state.b;
+      var f = function(x){ return x * x - a; };
+      var net = 2 * (b * b * b / 3 - a * b);
+      var total = 0, N = 4000, lo = -b, hi = b;
+      for (var i = 0; i < N; i++){
+        var xm = lo + (hi - lo) * (i + 0.5) / N;
+        total += Math.abs(f(xm)) * (hi - lo) / N;
+      }
+      p.setDraw(function(){
+        var ctx = p.ctx;
+        ctx.save();
+        p.clip();
+        var x0p = p.X(-b), x1p = p.X(b);
+        var y0p = p.Y(0);
+        for (var px = x0p; px < x1p; px += 1){
+          var xv = p.xInv(px);
+          var yv = f(xv);
+          var yp = p.Y(yv);
+          ctx.fillStyle = yv >= 0 ? __rgba('--curve',.2) : __rgba('--curve-2',.2);
+          ctx.fillRect(px, Math.min(yp, y0p), 1, Math.abs(y0p - yp));
+        }
+        ctx.restore();
+        p.curve(f, { color: __c('--ink','#17251f'), width: 2.2 });
+        p.vline(-b, { color: '#a04b2c', dash: [4, 3], width: 1.2 });
+        p.vline(b, { color: '#a04b2c', dash: [4, 3], width: 1.2 });
+        p.dot(-b, 0, { color: '#a04b2c', r: 3.5 });
+        p.dot(b, 0, { color: '#a04b2c', r: 3.5 });
+        v.read.textContent = '净面积 ∫f = ' + num(net) + '   总面积 ∫|f| = ' + num(total) + '   区间 [−' + num(b) + ', ' + num(b) + ']';
+      });
+    }
+    draw();
+  }
+});
+
+/* 4.4 超越函数与超越方程 */
+addSection({
+  id: '4-4', part: '四 · 超越与微积分', title: '超越函数与超越方程',
+  html: `
+<p>有理数可以写成两个整数之比，代数数可以是任意整系数多项式方程的根。但还有一类数，它<strong>不是任何整系数多项式方程的根</strong>，称为<strong>超越数</strong>。<span class="m">e</span> 与 <span class="m">π</span> 都是超越数（Hermite 1873 证明 <span class="m">e</span>，Lindemann 1882 证明 <span class="m">π</span>），所以「化圆为方」用尺规作不出来。</p>
+<p>相应地，<strong>超越函数</strong>指不是多项式（或多项式之商）的函数，指数、对数函数都是典型代表。它们常常出现在无法用初等代数列出解的<strong>超越方程</strong>里：</p>
+<div class="eq"><span class="tex" data-tex="x = e^{-x} \\iff x e^x = 1,\\quad x = W(1) \\approx 0.567143"></span></div>
+<p>这里的 <span class="m">W</span> 是朗伯 <span class="m">W</span> 函数，满足 <span class="m">W(z) e<sup>W(z)</sup> = z</span>。解这类方程有两条路：</p>
+<ul>
+  <li><strong>图像法</strong>：把方程拆成两条曲线，交点的横坐标就是解。下图里是直线 <span class="m">y = x</span> 与曲线 <span class="m">y = a e<sup>−x</sup></span>。</li>
+  <li><strong>数值法</strong>：从初值 <span class="m">x₀</span> 出发反复代入 <span class="m">x<sub>n+1</sub> = a e<sup>−x<sub>n</sub></sup></span>（不动点迭代）；收敛较慢，因为斜率约 <span class="m">−0.57</span>。牛顿法则用切线加速：<span class="m">x<sub>n+1</sub> = x<sub>n</sub> − (x<sub>n</sub>e<sup>x<sub>n</sub></sup> − a)/((x<sub>n</sub> + 1)e<sup>x<sub>n</sub></sup>)</span>。</li>
+</ul>
+<p>指数函数还是<strong>增长与衰减</strong>的数学模型：<span class="m">N(t) = N₀ e<sup>kt</sup></span>。当 <span class="m">k &gt; 0</span> 时增长，翻倍时间 <span class="m">ln 2 / k</span>；当 <span class="m">k &lt; 0</span> 时衰减，半衰期 <span class="m">ln 2 / |k|</span>。拖动 <span class="m">a</span> 改变方程、拖动步数 <span class="m">n</span> 看不动点迭代一步步逼近交点。</p>
+<div class="viz" data-viz="trans"></div>
+<div class="example">
+  <span class="label">例 13</span>
+  解 <span class="m">x = e<sup>−x</sup></span>，并说明为什么它在 <span class="m">(0, 1)</span> 内有唯一解。
+  <br><button class="reveal" type="button" data-target="a44" aria-expanded="false">查看解答</button>
+  <div class="answer" id="a44">
+    <p>令 <span class="m">g(x) = x − e<sup>−x</sup></span>。则 <span class="m">g′ = 1 + e<sup>−x</sup> &gt; 0</span>，严格递增；且 <span class="m">g(0) = −1 &lt; 0</span>，<span class="m">g(1) = 1 − e<sup>−1</sup> &gt; 0</span>。</p>
+    <p>由介值定理和单调性，恰有一个根。数值约 <span class="m">0.567143</span>，可用不动点迭代或牛顿法求出。</p>
+  </div>
+</div>
+<div class="quiz" data-explain="x = e⁻ˣ 即 x eˣ = 1，由 W 的定义得 x = W(1)；数值约 0.567143，介于 0.5 与 0.6 之间。">
+  <p class="q"><span class="mark">小测</span>方程 <span class="m">x = e<sup>−x</sup></span> 的解是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">x = 0</span></button>
+    <button type="button" data-ok="0"><span class="m">x = 0.5</span></button>
+    <button type="button" data-ok="1"><span class="m">x = W(1) ≈ 0.5671</span></button>
+    <button type="button" data-ok="0">没有实数解</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="trans"]'), { xmin: 0, xmax: 3, ymin: 0, ymax: 3 });
+    var p = v.plot;
+    var state = { a: 1, n: 3 };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '参数 a（方程 x = a e⁻ˣ）', min: 0.2, max: 2, step: 0.05, value: 1, onInput: function(x){ state.a = x; draw(); } });
+    addSlider(row, { label: '迭代步数 n', min: 0, max: 12, step: 1, value: 3, fmt: function(x){ return String(Math.round(x)); }, onInput: function(x){ state.n = Math.round(x); draw(); } });
+    function newton(a){
+      var x = 1;
+      for (var i = 0; i < 30; i++){
+        var ex = Math.exp(x);
+        x = x - (x * ex - a) / ((x + 1) * ex);
+      }
+      return x;
+    }
+    function draw(){
+      var a = state.a, n = state.n;
+      var exact = newton(a);
+      var xs = [0];
+      for (var k = 0; k < n; k++) xs.push(a * Math.exp(-xs[xs.length - 1]));
+      var xn = xs[xs.length - 1];
+      p.setDraw(function(){
+        p.curve(function(x){ return a * Math.exp(-x); }, { color: __c('--curve','#2f6b4f'), width: 2.2 });
+        p.curve(function(x){ return x; }, { color: '#3a5f8a', width: 1.6 });
+        p.dot(exact, exact, { color: '#a04b2c', r: 5 });
+        for (var j = 0; j < xs.length; j++){
+          var px = xs[j];
+          if (j > 0){
+            var prev = xs[j - 1];
+            p.seg(prev, prev, prev, px, { color: 'rgba(241,216,74,.95)', width: 2.2 });
+            p.seg(prev, px, px, px, { color: 'rgba(241,216,74,.95)', width: 2.2 });
+          }
+          p.dot(px, px, { color: __c('--ink','#17251f'), r: 3 });
+        }
+        v.read.textContent = 'a = ' + num(a) + '   精确解 W(a) = ' + num(exact) + '   迭代 x_' + n + ' = ' + num(xn) + '   误差 = ' + num(Math.abs(xn - exact));
+      });
+    }
+    draw();
+  }
+});
+
+/* 4.5 增长速率比较 */
+addSection({
+  id: '4-5', part: '四 · 超越与微积分', title: '增长速率比较',
+  html: `
+<p>同样趋于无穷，速度可以差得很远。当 <span class="m">n → ∞</span> 时，对数、幂、指数三族函数按如下顺序排列（其中 <span class="m">a &gt; 0</span> 任意固定）：</p>
+<div class="eq"><span class="tex" data-tex="\\ln n \\ll n^a \\ll e^n"></span></div>
+<p>「≪」表示前者除以后者趋于 0。证明靠洛必达法则或泰勒展开：</p>
+<div class="eq"><span class="tex" data-tex="\\lim_{n\\to\\infty}\\frac{\\ln n}{n^a} = \\lim_{n\\to\\infty}\\frac{1/n}{a\\,n^{a-1}} = 0"></span></div>
+<div class="eq"><span class="tex" data-tex="e^n = 1 + n + \\frac{n^2}{2!} + \\cdots + \\frac{n^k}{k!} + \\cdots > \\frac{n^k}{k!} \\implies \\frac{n^a}{e^n} \\to 0"></span></div>
+<p>所以不管幂指数 <span class="m">a</span> 多大（哪怕 <span class="m">a = 100</span>），指数最终都会反超；而对数无论多少次方也追不上任何一个正幂。<strong>阶</strong>是相对的：这决定了算法复杂度里 <span class="m">O(n log n)</span> 与 <span class="m">O(n²)</span>、<span class="m">O(2<sup>n</sup>)</span> 的差别。</p>
+<p>下图纵轴用对数刻度 <span class="m">lg y</span>，这样才能把三个量级放在同一张图里。拖动 <span class="m">a</span> 改变幂函数的指数，拖动 <span class="m">n</span> 看三者在该点的实际取值与比值。</p>
+<div class="viz" data-viz="growth"></div>
+<div class="note"><b>别被小 n 骗了：</b>在 <span class="m">n = 2</span> 时 <span class="m">ln 2 ≈ 0.69</span> 比 <span class="m">n<sup>0.2</sup> ≈ 1.15</span> 小不了多少，但到了 <span class="m">n = 10<sup>6</sup></span>，<span class="m">ln n ≈ 13.8</span> 而 <span class="m">n<sup>0.2</sup> = 15.8</span>，差距还在拉大。比较阶要往远处看。</div>
+<div class="quiz" data-explain="指数增长最快：n^a / e^n → 0 对任意 a > 0 成立，所以 eⁿ 的阶最高，ln n 最低。">
+  <p class="q"><span class="mark">小测</span>当 <span class="m">n → ∞</span> 时，下列增长最慢的是？</p>
+  <div class="opts">
+    <button type="button" data-ok="0"><span class="m">e<sup>n</sup></span></button>
+    <button type="button" data-ok="0"><span class="m">n<sup>0.5</sup></span></button>
+    <button type="button" data-ok="1"><span class="m">ln n</span></button>
+    <button type="button" data-ok="0"><span class="m">n<sup>2</sup></span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="growth"]'), { xmin: 1, xmax: 12, ymin: -1, ymax: 4 });
+    var p = v.plot;
+    var state = { a: 0.5, n: 6 };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '幂指数 a', min: 0.2, max: 2, step: 0.05, value: 0.5, onInput: function(x){ state.a = x; draw(); } });
+    addSlider(row, { label: '取样点 n', min: 2, max: 12, step: 0.5, value: 6, onInput: function(x){ state.n = x; draw(); } });
+    function big(v){
+      if (v >= 10000) return v.toExponential(2);
+      if (v >= 100) return fmt(v, 1);
+      return fmt(v, 2);
+    }
+    function draw(){
+      var a = state.a, n = state.n;
+      var l10 = Math.log(10);
+      var cLog = function(x){ return Math.log(Math.log(x)) / l10; };
+      var cPow = function(x){ return a * Math.log(x) / l10; };
+      var cExp = function(x){ return x / l10; };
+      p.setDraw(function(){
+        p.curve(cLog, { color: '#3a5f8a', width: 2, a: 1.05, b: 12 });
+        p.curve(cPow, { color: __c('--curve','#2f6b4f'), width: 2.2 });
+        p.curve(cExp, { color: '#a04b2c', width: 2 });
+        p.vline(n, { color: 'rgba(23,37,31,.3)', dash: [3, 3] });
+        p.dot(n, cLog(n), { color: '#3a5f8a', r: 4 });
+        p.dot(n, cPow(n), { color: __c('--curve','#2f6b4f'), r: 4.5 });
+        p.dot(n, cExp(n), { color: '#a04b2c', r: 4 });
+        p.text(8.6, 3.75, '蓝 ln n   绿 n^a   橙 eⁿ', { color: __c('--ink','#17251f'), italic: false, size: 11, dx: 0, dy: 0 });
+        var lv = Math.log(n), pv = Math.pow(n, a);
+        v.read.textContent = 'n = ' + num(n) + '   ln n = ' + big(lv) + '   n^a = ' + big(pv) + '   eⁿ = ' + big(Math.exp(n)) + '   （纵轴 lg y）';
+      });
+    }
+    draw();
+  }
+});
+
