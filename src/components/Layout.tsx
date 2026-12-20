@@ -31,6 +31,11 @@ export default function Layout({ children }: { children: ReactNode }) {
   // 进度（localStorage）变化时重画侧栏
   useEffect(() => onProgressChange(() => setProgressTick((t) => t + 1)), []);
 
+  // 路由切换后强制重算（首屏子组件 markRead 早于本订阅）
+  useEffect(() => {
+    setProgressTick((t) => t + 1);
+  }, [location.pathname]);
+
   // 主题：写 data-theme + localStorage，并通知 canvas 重画
   useEffect(() => {
     const root = document.documentElement;
@@ -70,6 +75,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   const total = SECTIONS.length;
   const pct = total ? Math.round((doneCount / total) * 100) : 0;
   const currentId = decodeURIComponent(location.pathname.replace(/^\//, '')) || SECTIONS[0]?.id;
+  const atHome = location.pathname === '/';
   const dark = theme === 'dark';
 
   return (
@@ -102,6 +108,18 @@ export default function Layout({ children }: { children: ReactNode }) {
           已读 {doneCount} / {total} 节 · {pct}%
         </div>
         <nav id="toc" aria-label="章节目录">
+          <button
+            type="button"
+            className={'toc-link' + (atHome ? ' at-home' : '')}
+            aria-current={atHome ? 'true' : undefined}
+            onClick={() => {
+              navigate('/');
+              setNavOpen(false);
+            }}
+          >
+            <span className="no" />
+            <span className="tt">首页</span>
+          </button>
           {partGroups().map((g) => (
             <div className="toc-group" key={g.name}>
               <h2>{g.name}</h2>
@@ -112,7 +130,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                       type="button"
                       className={'toc-link' + (progress.has(s.id) ? ' done' : '')}
                       data-id={s.id}
-                      aria-current={s.id === currentId ? 'true' : undefined}
+                      aria-current={s.id === currentId && !atHome ? 'true' : undefined}
                       onClick={() => {
                         navigate('/' + s.id);
                         setNavOpen(false);

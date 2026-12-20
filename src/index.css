@@ -381,3 +381,53 @@
   .theme-btn .sun { display: none; }
   :root[data-theme="dark"] .theme-btn .sun { display: block; }
   :root[data-theme="dark"] .theme-btn .moon { display: none; }
+
+
+  /* ---------- 课程首页 ---------- */
+  .home { max-width: 46rem; }
+  .home-head { padding: 1rem 0 2.2rem; }
+  .home-head h1 {
+    font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", STSong, SimSun, serif;
+    font-size: clamp(2.2rem, 5vw, 3rem);
+    font-weight: 600;
+    line-height: 1.1;
+    margin: 0 0 1rem;
+    letter-spacing: .02em;
+  }
+  .home-lead { margin: 0; max-width: 36rem; font-size: 1.02rem; line-height: 1.7; color: var(--ink-soft); }
+  .home-actions { display: flex; flex-wrap: wrap; gap: .75rem 1.1rem; align-items: center; margin-top: 1.4rem; }
+  .home-btn {
+    appearance: none; border: 0; cursor: pointer;
+    background: var(--ink); color: var(--paper);
+    font: inherit; font-size: .95rem; padding: .6rem 1.2rem;
+  }
+  .home-btn:hover { background: var(--curve); }
+  .home-link {
+    appearance: none; border: 0; background: none; cursor: pointer;
+    font: inherit; font-size: .95rem; color: var(--ink);
+    text-decoration: underline; text-decoration-thickness: 2px;
+    text-decoration-color: var(--accent); text-underline-offset: 4px;
+  }
+  .home-link:hover { text-decoration-color: var(--ink); }
+  .home-h2 { font-size: 1.15rem; font-weight: 600; margin: 0 0 .9rem; font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", STSong, SimSun, serif; }
+  .home-parts { list-style: none; margin: 0 0 2.5rem; padding: 0; border-top: 1px solid var(--line); }
+  .home-parts li { border-bottom: 1px solid var(--line); }
+  .home-parts button {
+    display: flex; flex-direction: column; gap: .25rem;
+    width: 100%; text-align: left; background: none; border: 0; padding: .85rem 0; cursor: pointer; font: inherit;
+  }
+  .home-part-name { display: block; font-weight: 600; color: var(--ink); font-size: .95rem; }
+  .home-parts button:hover .home-part-name,
+  .home-list button:hover .home-item-title {
+    text-decoration: underline; text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px; text-underline-offset: 4px;
+  }
+  .home-part-desc { display: block; font-size: .83rem; color: var(--ink-soft); line-height: 1.6; }
+  .home-list {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .8rem 1.8rem;
+  }
+  .home-list button { text-align: left; background: none; border: 0; padding: .2rem 0; cursor: pointer; font: inherit; }
+  .home-item-title { display: block; font-weight: 600; font-size: .92rem; color: var(--ink); }
+  .home-item-no { font-family: Georgia, "Times New Roman", serif; font-size: .78rem; color: var(--ink-soft); margin-right: .2rem; }
+  .home-item-part { display: block; font-size: .78rem; color: var(--ink-soft); margin-top: .15rem; }
