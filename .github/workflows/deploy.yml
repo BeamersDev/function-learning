@@ -21,6 +21,7 @@ jobs:
       - run: npm run build
         env:
           VITE_ROUTER_BASENAME: /function-learning
+      - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
