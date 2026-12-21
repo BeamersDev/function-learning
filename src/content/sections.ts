@@ -2110,7 +2110,7 @@ addSection({
   id: '5-1', part: '五 · 泛函分析初步', title: '从函数到映射：度量空间、开球、连续',
   html: `
 <p>前面十几节里，函数是「把数变成数」的规则。数学分析往后走，输入和输出都会从数变成向量、数列甚至函数本身——这时需要一套能谈「靠近」和「距离」的语言。<strong>度量空间</strong>只保留一件东西：点与点之间的距离。</p>
-<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;d(x,y)\\ge 0,\\quad d(x,y)=0\\iff x=y,\\\\ &amp;d(x,y)=d(y,x),\\quad d(x,z)\\le d(x,y)+d(y,z) \\end{aligned}"></span> <span class="tag">度量公理</span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;d(x,y)\\ge 0,\\\\ &amp;d(x,y)=0\\iff x=y,\\\\ &amp;d(x,y)=d(y,x),\\\\ &amp;d(x,z)\\le d(x,y)+d(y,z) \\end{aligned}"></span> <span class="tag">度量公理</span></div>
 <p>任何满足这四条的非负函数 <span class="m">d</span> 都把集合 <span class="m">X</span> 变成度量空间 <span class="m">(X, d)</span>。欧氏空间 <span class="m">R<sup>n</sup></span> 用 <span class="m">d(x,y) = ‖x − y‖</span>；函数空间 <span class="m">C[0,1]</span> 可以用一致距离 <span class="m">d(f,g) = sup<sub>t∈[0,1]</sub> |f(t) − g(t)|</span>。以 <span class="m">x</span> 为心、<span class="m">r</span> 为半径的<strong>开球</strong>是</p>
 <div class="eq"><span class="tex" data-tex="B(x,r)=\\{y\\in X:\\ d(x,y)&lt;r\\}"></span> <span class="tag">开球</span></div>
 <p>有了开球，「连续」就可以不写 <span class="m">ε-δ</span> 而说成：<span class="m">f</span> 在 <span class="m">x₀</span> 连续，当且仅当对任意 <span class="m">ε &gt; 0</span>，存在 <span class="m">δ &gt; 0</span> 使 <span class="m">f(B(x₀, δ)) ⊆ B(f(x₀), ε)</span>——定义域的球被整只送进值域的球里。</p>
@@ -2301,7 +2301,7 @@ addSection({
   html: `
 <p>在度量空间里，点列收敛到 <span class="m">x</span> 的意思只是 <span class="m">d(x<sub>n</sub>, x) → 0</span>。但判断收敛时，我们往往并不事先知道极限是谁：只要充分靠后的项彼此越来越近，就足以「锁定」某个极限。</p>
 <div class="def"><span class="label">定义（Cauchy 列）</span>对任意 <span class="m">ε &gt; 0</span>，存在 <span class="m">N</span>，当 <span class="m">m, n &gt; N</span> 时 <span class="m">d(x<sub>m</sub>, x<sub>n</sub>) &lt; ε</span>，称 <span class="m">(x<sub>n</sub>)</span> 为 Cauchy 列。任何收敛列都是 Cauchy 列；反过来不一定。</div>
-<div class="eq"><span class="tex" data-tex="x_n\\to x \\iff d(x_n,x)\\to 0;\\qquad \\text{完备}: \\text{每个 Cauchy 列都收敛}"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;x_n\\to x \\iff d(x_n,x)\\to 0\\\\ &amp;\\text{完备：每个 Cauchy 列都收敛} \\end{aligned}"></span></div>
 <p>有理数集 <span class="m">Q</span> 不完备：<span class="m">1, 1.4, 1.41, 1.414, …</span> 是把 <span class="m">√2</span> 逐位截断得到的有理数列，它是 Cauchy 列，但在 <span class="m">Q</span> 中没有极限（极限 <span class="m">√2</span> 不是有理数）。把这类「缺口」全部补上就得到实数 <span class="m">R</span>。类似地，平方可和数列空间</p>
 <div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;\\ell^2=\\Big\\{(x_n):\\ \\sum_{n=1}^\\infty |x_n|^2&lt;\\infty\\Big\\},\\\\ &amp;\\|x\\|_{\\ell^2}=\\Big(\\sum_{n=1}^\\infty |x_n|^2\\Big)^{1/2} \\end{aligned}"></span></div>
 <p>也是完备的。完备的赋范空间叫 <strong>Banach 空间</strong>：<span class="m">R<sup>n</sup></span> 配任意范数、<span class="m">C[0,1]</span> 配 sup 范数、<span class="m">ℓ¹</span>、<span class="m">ℓ²</span> 都是；<span class="m">C[0,1]</span> 配 <span class="m">L¹</span> 范数不完备，它的完备化就是 <span class="m">L¹</span> 积分空间。</p>
@@ -2374,7 +2374,7 @@ addSection({
 <p>Hilbert 空间里，最优逼近问题有非常干净的答案。设 <span class="m">M</span> 是闭线性子空间（例如一条过原点的直线或一个平面），对任意 <span class="m">v</span>，存在唯一的 <span class="m">Pv ∈ M</span>，使</p>
 <div class="eq"><span class="tex" data-tex="\\|v-Pv\\|=\\min_{u\\in M}\\|v-u\\|,\\qquad v-Pv\\perp M"></span></div>
 <p>称 <span class="m">Pv</span> 为 <span class="m">v</span> 到 <span class="m">M</span> 的<strong>正交投影</strong>：残差 <span class="m">v − Pv</span> 与 <span class="m">M</span> 中每个向量正交。证明只要一行——对 <span class="m">u ∈ M</span> 与 <span class="m">t ∈ R</span>，</p>
-<div class="eq"><span class="tex" data-tex="\\|v-(Pv+tu)\\|^2=\\|v-Pv\\|^2+t^2\\|u\\|^2-2t\\langle v-Pv,u\\rangle"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} \\|v-(Pv+tu)\\|^2 &amp;= \\|v-Pv\\|^2+t^2\\|u\\|^2\\\\ &amp;\\quad -2t\\langle v-Pv,u\\rangle \\end{aligned}"></span></div>
 <p>右边关于 <span class="m">t</span> 是二次函数，当 <span class="m">〈v−Pv, u〉 = 0</span> 时取最小值。<span class="m">M</span> 是无穷维时，把 <span class="m">M</span> 取成由一个正交系张成的闭子空间，投影就是傅里叶级数的部分和——这是第 4 部分幂级数展开的几何版本。</p>
 <div class="viz" data-viz="projection"></div>
 <p>拖动直线方向观察投影点的移动；再拖动试探点 <span class="m">w</span> 沿直线滑动，它与 <span class="m">v</span> 的距离永远不小于残差长度 <span class="m">‖v − Pv‖</span>。</p>
@@ -2687,7 +2687,7 @@ addSection({
 <p>谱里包含三类点：特征值（<span class="m">Tx = λx</span> 有非零解）；连续谱（<span class="m">λ</span> 不是特征值，<span class="m">T − λI</span> 单射但不映满，像稠密）；剩余谱。例如 <span class="m">ℓ²</span> 上的右移算子 <span class="m">S(x₁, x₂, …) = (0, x₁, x₂, …)</span>：<span class="m">‖S‖ = 1</span>，没有特征值，谱却是整个闭单位圆盘。</p>
 <p>对紧算子，谱要整齐得多：非零谱点都是有限重特征值，且唯一可能的聚点是 <span class="m">0</span>。最经典的例子是 <span class="m">[0,1]</span> 上带 Dirichlet 边界条件 <span class="m">u(0) = u(1) = 0</span> 的二阶微分算子 <span class="m">−d²/dx²</span>，它的特征问题是</p>
 <div class="eq"><span class="tex" data-tex="-u''=\\lambda u,\\qquad u(0)=u(1)=0"></span></div>
-<div class="eq"><span class="tex" data-tex="u_n(x)=\\sin(n\\pi x),\\qquad \\lambda_n=(n\\pi)^2,\\quad n=1,2,\\dots"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;u_n(x)=\\sin(n\\pi x),\\\\ &amp;\\lambda_n=(n\\pi)^2,\\quad n=1,2,\\dots \\end{aligned}"></span></div>
 <p>这些正弦函数在 <span class="m">L²[0,1]</span> 上两两正交，构成完备正交系，任意 <span class="m">f ∈ L²[0,1]</span> 都可以展开成傅里叶正弦级数 <span class="m">f = Σ 〈f, e<sub>n</sub>〉 e<sub>n</sub></span>，其中 <span class="m">e<sub>n</sub> = √2 sin(nπx)</span>。这是第 4 部分幂级数展开的算子版本，也是<strong>谱定理</strong>最简单的样子：Hilbert 空间上的自伴紧算子都能被一组正交特征向量「对角化」，只是对角线上有可数多个数，且唯一可能的聚点是 <span class="m">0</span>。</p>
 <p>拖动 <span class="m">n</span> 观察第 <span class="m">n</span> 个特征函数：它在 <span class="m">(0,1)</span> 内有 <span class="m">n − 1</span> 个零点，振荡越来越快，而特征值 <span class="m">(nπ)²</span> 快速增长——这正是 <span class="m">−d²/dx²</span> 的预解算子是紧算子的原因。</p>
 <div class="viz" data-viz="spectrum"></div>
