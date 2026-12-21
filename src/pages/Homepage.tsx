@@ -20,7 +20,7 @@ export default function Homepage() {
       <header className="home-head">
         <h1>函数</h1>
         <p className="home-lead">
-          从函数的图像直觉一路走到数学分析入门，再到泛函分析初步：40 节交互课程，每节带可拖的 Canvas 图像与一道小测。
+          47 节交互课程分 6 个部分：从函数的图像直觉出发，经数学分析与泛函分析预备，走到泛函分析初步；每节带可拖的 Canvas 图像与一道小测。
         </p>
         <div className="home-actions">
           <button type="button" className="home-btn" onClick={() => navigate('/' + first)}>

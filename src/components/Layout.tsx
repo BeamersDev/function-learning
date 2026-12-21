@@ -82,7 +82,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <div className="shell">
       <aside className="side" id="side" aria-label="课程目录">
         <div className="side-top">
-          <a href="/">← study</a>
+          <a href="/">← study.kafe11.cn</a>
           <button
             className="theme-btn"
             id="themeBtn"
@@ -164,7 +164,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <div className="page">
           <main id="content">{children}</main>
           <footer>
-            <span>study · 函数</span>
+            <span>kafe11.cn · study · 函数</span>
             <span>拖动滑块、看图像、做小题</span>
           </footer>
         </div>
