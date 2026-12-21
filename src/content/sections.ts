@@ -1,7 +1,7 @@
 // @ts-nocheck
 /* ============================================================
-   30 节课程内容（讲解 HTML + canvas 可视化 init + 小测），
-   从原单文件 functions.html 原样迁移，未重写内容。
+   40 节课程内容（讲解 HTML + canvas 可视化 init + 小测），
+   前 30 节从原单文件 functions.html 原样迁移，第 5 部分「泛函分析初步」为新写。
    ============================================================ */
 import { addSection, fmt, num, buildViz, sliderRow, addSlider, addTabs, __c, __rgba } from '../engine';
 
@@ -2100,3 +2100,629 @@ addSection({
   }
 });
 
+
+/* ============================================================
+   Part 5 —— 泛函分析初步
+   ============================================================ */
+
+/* 5.1 从函数到映射：度量空间、开球、连续 */
+addSection({
+  id: '5-1', part: '五 · 泛函分析初步', title: '从函数到映射：度量空间、开球、连续',
+  html: `
+<p>前面十几节里，函数是「把数变成数」的规则。数学分析往后走，输入和输出都会从数变成向量、数列甚至函数本身——这时需要一套能谈「靠近」和「距离」的语言。<strong>度量空间</strong>只保留一件东西：点与点之间的距离。</p>
+<div class="eq"><span class="tex" data-tex="d(x,y)\\ge 0,\\quad d(x,y)=0\\iff x=y,\\quad d(x,y)=d(y,x),\\quad d(x,z)\\le d(x,y)+d(y,z)"></span> <span class="tag">度量公理</span></div>
+<p>任何满足这四条的非负函数 <span class="m">d</span> 都把集合 <span class="m">X</span> 变成度量空间 <span class="m">(X, d)</span>。欧氏空间 <span class="m">R<sup>n</sup></span> 用 <span class="m">d(x,y) = ‖x − y‖</span>；函数空间 <span class="m">C[0,1]</span> 可以用一致距离 <span class="m">d(f,g) = sup<sub>t∈[0,1]</sub> |f(t) − g(t)|</span>。以 <span class="m">x</span> 为心、<span class="m">r</span> 为半径的<strong>开球</strong>是</p>
+<div class="eq"><span class="tex" data-tex="B(x,r)=\\{y\\in X:\\ d(x,y)&lt;r\\}"></span> <span class="tag">开球</span></div>
+<p>有了开球，「连续」就可以不写 <span class="m">ε-δ</span> 而说成：<span class="m">f</span> 在 <span class="m">x₀</span> 连续，当且仅当对任意 <span class="m">ε &gt; 0</span>，存在 <span class="m">δ &gt; 0</span> 使 <span class="m">f(B(x₀, δ)) ⊆ B(f(x₀), ε)</span>——定义域的球被整只送进值域的球里。</p>
+<div class="viz" data-viz="metriccontinuity"></div>
+<p>下图取 <span class="m">f(x) = x²</span>，拖动 <span class="m">x₀</span> 与 <span class="m">ε</span>：黄色带是 <span class="m">B(x₀, δ)</span>，绿色带是 <span class="m">B(f(x₀), ε)</span>，程序自动算出满足条件的最大的 <span class="m">δ</span>。这与 3-1 节的 ε-δ 是同一件事，只是现在定义域和值域都可以是任何度量空间。</p>
+<div class="note"><b>别把度量当成唯一：</b>同一个集合可以装很多种度量（离散度量、欧氏度量、sup 度量），开球变了，「收敛」的含义也就变了。所以提到收敛时要说清在哪种度量下。</div>
+<div class="quiz" data-explain="离散度量中 d(x,y) = 1（y ≠ x），条件 d(x,y) < 1 只有 y = x 满足，所以开球退化成单点集 {x}。">
+  <p class="q"><span class="mark">小测</span>在离散度量空间 <span class="m">d(x,y) = 1</span>（<span class="m">x ≠ y</span>）中，开球 <span class="m">B(x, 1)</span> 等于？</p>
+  <div class="opts">
+    <button type="button" data-ok="1">单点集 <span class="m">{x}</span></button>
+    <button type="button" data-ok="0">整个空间 <span class="m">X</span></button>
+    <button type="button" data-ok="0">空集</button>
+    <button type="button" data-ok="0">所有与 <span class="m">x</span> 不同的点</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="metriccontinuity"]'), { xmin: -0.2, xmax: 3.2, ymin: -0.6, ymax: 11 });
+    var p = v.plot;
+    var state = { x0: 1.4, eps: 1.6 };
+    var f = function(x){ return x * x; };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '中心 x₀', min: 0.3, max: 2.6, step: 0.05, value: 1.4, onInput: function(x){ state.x0 = x; draw(); } });
+    addSlider(row, { label: '半径 ε', min: 0.2, max: 3, step: 0.05, value: 1.6, onInput: function(x){ state.eps = x; draw(); } });
+    function draw(){
+      var x0 = state.x0, e = state.eps, y0 = f(x0);
+      var up = Math.sqrt(y0 + e) - x0;
+      var lo = (y0 - e <= 0) ? x0 : x0 - Math.sqrt(y0 - e);
+      var d = Math.max(0, Math.min(up, lo));
+      p.setDraw(function(){
+        p.bandY(y0 - e, y0 + e, { color: __c('--curve','#2f6b4f'), alpha: .14 });
+        p.bandX(x0 - d, x0 + d, { color: __c('--accent','#f1d84a'), alpha: .3 });
+        p.hline(y0 + e, { color: __c('--curve','#2f6b4f'), dash: [6, 4], width: 1.3 });
+        p.hline(y0 - e, { color: __c('--curve','#2f6b4f'), dash: [6, 4], width: 1.3 });
+        p.vline(x0 - d, { color: __rgba('--ink',.55), dash: [4, 3], width: 1.3 });
+        p.vline(x0 + d, { color: __rgba('--ink',.55), dash: [4, 3], width: 1.3 });
+        p.curve(f, { color: __c('--ink','#17251f'), width: 2.2 });
+        p.dot(x0, y0, { color: '#a04b2c', r: 4.5 });
+        p.dot(x0 + d, f(x0 + d), { color: '#a04b2c', r: 3.5, open: true });
+        p.dot(x0 - d, f(x0 - d), { color: '#a04b2c', r: 3.5, open: true });
+        v.read.textContent = 'x₀ = ' + num(x0) + '   f(x₀) = ' + num(y0) + '   ε = ' + num(e) + '   δ = ' + num(d) + '   f(B(x₀, δ)) ⊆ B(f(x₀), ε)';
+      });
+    }
+    draw();
+  }
+});
+
+/* 5.2 赋范空间与范数 */
+addSection({
+  id: '5-2', part: '五 · 泛函分析初步', title: '赋范空间与范数',
+  html: `
+<p>度量只管「远近」，不管加法与数乘。要在向量甚至函数空间里做线性代数，还需要一个量长度的东西——<strong>范数</strong>。</p>
+<div class="def"><span class="label">定义（范数）</span>设 X 是实线性空间。函数 ‖·‖ : X → [0, ∞) 若满足三条公理：(1) 正定 <span class="m">‖x‖ = 0 ⇔ x = 0</span>；(2) 齐次 <span class="m">‖λx‖ = |λ|‖x‖</span>；(3) 三角不等式 <span class="m">‖x + y‖ ≤ ‖x‖ + ‖y‖</span>，则称 X 为赋范空间，‖x‖ 是 x 的范数。</div>
+<p>范数自动给出度量 <span class="m">d(x,y) = ‖x − y‖</span>，所以赋范空间一定是度量空间。反过来，度量未必来自范数。最常见的范数族是在 <span class="m">R<sup>n</sup></span> 上：</p>
+<div class="eq"><span class="tex" data-tex="\\|x\\|_p=\\Big(\\sum_{i=1}^n |x_i|^p\\Big)^{1/p},\\quad p\\ge 1;\\qquad \\|x\\|_\\infty=\\max_{1\\le i\\le n}|x_i|"></span> <span class="tag">Lᵖ 与 L∞ 范数</span></div>
+<p>它们之间有 <span class="m">‖x‖<sub>∞</sub> ≤ ‖x‖<sub>1</sub> ≤ n‖x‖<sub>∞</sub></span>、<span class="m">‖x‖<sub>∞</sub> ≤ ‖x‖<sub>2</sub> ≤ √n·‖x‖<sub>∞</sub></span> 的等价关系，但单位球 <span class="m">B(0,1)</span> 的形状各不相同。下面切换 <span class="m">p</span> 并拖动半径来比较。</p>
+<div class="viz" data-viz="normball"></div>
+<p>为什么要求 <span class="m">p ≥ 1</span>？因为 <span class="m">p &lt; 1</span> 时三角不等式失效：<span class="m">p = 1/2</span> 时 <span class="m">(1,0)</span> 与 <span class="m">(0,1)</span> 的范数都是 1，但和的范数是 4 &gt; 2，单位球会变成凹的。这正是「范数」而不是「随便一种长度」的关键。</p>
+<div class="quiz" data-explain="‖(x,y)‖∞ = max(|x|, |y|) ≤ 1 等价于 |x| ≤ 1 且 |y| ≤ 1，所以单位球是边长 2 的正方形。">
+  <p class="q"><span class="mark">小测</span>在 <span class="m">R²</span> 中，<span class="m">L∞</span> 范数的单位球 <span class="m">B(0,1)</span> 的形状是？</p>
+  <div class="opts">
+    <button type="button" data-ok="1">正方形</button>
+    <button type="button" data-ok="0">圆</button>
+    <button type="button" data-ok="0">菱形</button>
+    <button type="button" data-ok="0">椭圆</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="normball"]'), { xmin: -4.16, xmax: 4.16, ymin: -2.6, ymax: 2.6 });
+    var p = v.plot;
+    var state = { tab: 0, r: 1.2 };
+    addTabs(v.ctrl, [
+      { label: 'L1 范数', value: 0 },
+      { label: 'L2 范数', value: 1 },
+      { label: 'L∞ 范数', value: 2 }
+    ], 0, function(val){ state.tab = Number(val); draw(); });
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '半径 r', min: 0.5, max: 2.2, step: 0.05, value: 1.2, onInput: function(x){ state.r = x; draw(); } });
+    function draw(){
+      var t = state.tab, r = state.r;
+      var area = t === 0 ? 2 * r * r : (t === 1 ? Math.PI * r * r : 4 * r * r);
+      var name = t === 0 ? 'L1' : (t === 1 ? 'L2' : 'L∞');
+      p.setDraw(function(){
+        var ctx = p.ctx;
+        var N = 240;
+        // 用参数方程画边界
+        ctx.save();
+        p.clip();
+        ctx.beginPath();
+        for (var j = 0; j <= N; j++){
+          var a = j / N * Math.PI * 2;
+          var cc = Math.cos(a), ss = Math.sin(a), pt;
+          if (t === 2){
+            var m = Math.max(Math.abs(cc), Math.abs(ss));
+            pt = [r * cc / m, r * ss / m];
+          } else if (t === 1){
+            pt = [r * cc, r * ss];
+          } else {
+            // L1 球是菱形 |x| + |y| = r，用极坐标 r / (|cos|+|sin|)
+            var den = Math.abs(cc) + Math.abs(ss);
+            pt = [r * cc / den, r * ss / den];
+          }
+          if (j === 0) ctx.moveTo(p.X(pt[0]), p.Y(pt[1]));
+          else ctx.lineTo(p.X(pt[0]), p.Y(pt[1]));
+        }
+        ctx.closePath();
+        ctx.fillStyle = __rgba('--curve', .16);
+        ctx.fill();
+        ctx.strokeStyle = __c('--curve', '#2f6b4f');
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.restore();
+        p.dot(r, 0, { color: __c('--ink','#17251f'), r: 3.5 });
+        p.text(r, 0, ' r', { color: __c('--ink','#17251f'), dx: 4, dy: -6, italic: false, size: 12 });
+        v.read.textContent = name + ' 单位球: 半径 r = ' + num(r) + '   面积 = ' + num(area) + '   （L1 菱形 / L2 圆 / L∞ 正方形）';
+      });
+    }
+    draw();
+  }
+});
+
+/* 5.3 内积空间与 Cauchy–Schwarz 不等式 */
+addSection({
+  id: '5-3', part: '五 · 泛函分析初步', title: '内积空间与 Cauchy–Schwarz 不等式',
+  html: `
+<p>范数告诉了我们长度，但还没告诉我们<strong>夹角</strong>。长度加上夹角，就是内积。</p>
+<div class="def"><span class="label">定义（内积）</span>实线性空间 X 上的内积是二元函数 <span class="m">〈·,·〉 : X × X → R</span>，满足：对第一个变量线性（双线性）；对称 <span class="m">〈u,v〉 = 〈v,u〉</span>；正定 <span class="m">〈x,x〉 ≥ 0</span>，且等号仅当 <span class="m">x = 0</span>。内积诱导范数 <span class="m">‖x‖ = √〈x,x〉</span>。</div>
+<div class="eq"><span class="tex" data-tex="\\langle u,v\\rangle = \\sum_{i=1}^n u_i v_i,\\qquad \\cos\\theta = \\frac{\\langle u,v\\rangle}{\\|u\\|\\,\\|v\\|}"></span></div>
+<p>要让它有意义，必须先证明 <span class="m">|cos θ| ≤ 1</span>，这就是 <strong>Cauchy–Schwarz 不等式</strong>：</p>
+<div class="eq"><span class="tex" data-tex="|\\langle u,v\\rangle|\\le \\|u\\|\\,\\|v\\|"></span> <span class="tag">Cauchy–Schwarz</span></div>
+<p>它是全部内积几何的起点：由此立刻得到三角不等式 <span class="m">‖u + v‖ ≤ ‖u‖ + ‖v‖</span>，以及内积范数特有的<strong>平行四边形恒等式</strong> <span class="m">‖u+v‖² + ‖u−v‖² = 2‖u‖² + 2‖v‖²</span>（用它可以判断一个范数是否来自内积，例如 sup 范数就不是）。</p>
+<p>把 <span class="m">v</span> 沿 <span class="m">u</span> 的方向分解：<span class="m">v = (〈v,u〉/‖u‖²)u + (v − 投影)</span>，第二块与 <span class="m">u</span> 正交，其长度是 <span class="m">v</span> 到直线 <span class="m">span{u}</span> 的最短距离。拖动下方夹角与长度，看 <span class="m">〈u,v〉</span>、<span class="m">cos θ</span> 与垂距怎样变化。</p>
+<div class="viz" data-viz="innerprod"></div>
+<div class="quiz" data-explain="Cauchy–Schwarz 取等号当且仅当 u、v 线性相关（一个是另一个的常数倍，包括零向量）；几何上就是两向量平行或反平行，夹角为 0 或 π。">
+  <p class="q"><span class="mark">小测</span>Cauchy–Schwarz 不等式 <span class="m">|〈u,v〉| ≤ ‖u‖‖v‖</span> 取等号的条件是？</p>
+  <div class="opts">
+    <button type="button" data-ok="1"><span class="m">u</span> 与 <span class="m">v</span> 线性相关</button>
+    <button type="button" data-ok="0"><span class="m">u ⊥ v</span></button>
+    <button type="button" data-ok="0"><span class="m">‖u‖ = ‖v‖</span></button>
+    <button type="button" data-ok="0">两者都非零</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="innerprod"]'), { xmin: -2.8, xmax: 2.8, ymin: -2.8, ymax: 2.8 });
+    var p = v.plot;
+    var u = { x: 1.7, y: 0.8 };
+    var state = { theta: 55, len: 1.6 };
+    var row1 = sliderRow(v.ctrl);
+    addSlider(row1, { label: 'v 的长度', min: 0.4, max: 2.4, step: 0.05, value: 1.6, onInput: function(x){ state.len = x; draw(); } });
+    var row2 = sliderRow(v.ctrl);
+    addSlider(row2, { label: 'v 的方向 θ（°）', min: 0, max: 360, step: 2, value: 55, fmt: function(x){ return String(Math.round(x)); }, onInput: function(x){ state.theta = x; draw(); } });
+    function draw(){
+      var th = state.theta * Math.PI / 180;
+      var vx = state.len * Math.cos(th), vy = state.len * Math.sin(th);
+      var nu2 = u.x * u.x + u.y * u.y, nu = Math.sqrt(nu2), nv = state.len;
+      var dot = u.x * vx + u.y * vy;
+      var t = dot / nu2;
+      var px = t * u.x, py = t * u.y;
+      var res = Math.sqrt((vx - px) * (vx - px) + (vy - py) * (vy - py));
+      var cosv = Math.max(-1, Math.min(1, dot / (nu * nv)));
+      p.setDraw(function(){
+        var L = 3.2 / nu;
+        p.seg(-L * u.x, -L * u.y, L * u.x, L * u.y, { color: __rgba('--ink',.35), width: 1.4, dash: [5, 4] });
+        p.seg(0, 0, u.x, u.y, { color: '#3a5f8a', width: 2.4 });
+        p.dot(u.x, u.y, { color: '#3a5f8a', r: 4 });
+        p.text(u.x, u.y, ' u', { color: '#3a5f8a', dx: 5, dy: -6, italic: false, size: 12 });
+        p.seg(0, 0, vx, vy, { color: __c('--curve','#2f6b4f'), width: 2.4 });
+        p.dot(vx, vy, { color: __c('--curve','#2f6b4f'), r: 4 });
+        p.text(vx, vy, ' v', { color: __c('--curve','#2f6b4f'), dx: 5, dy: -6, italic: false, size: 12 });
+        p.dot(px, py, { color: '#a04b2c', r: 4.5 });
+        p.seg(vx, vy, px, py, { color: '#a04b2c', width: 1.6, dash: [5, 4] });
+        p.seg(0, 0, px, py, { color: '#a04b2c', width: 1.4 });
+        v.read.textContent = '〈u,v〉 = ' + num(dot) + '   ‖u‖‖v‖ = ' + num(nu * nv) + '   cos θ = ' + num(cosv) + '   投影 t* = ' + num(t) + '   垂距 = ' + num(res);
+      });
+    }
+    draw();
+  }
+});
+
+/* 5.4 收敛、Cauchy 列与完备性 */
+addSection({
+  id: '5-4', part: '五 · 泛函分析初步', title: '收敛、Cauchy 列与完备性',
+  html: `
+<p>在度量空间里，点列收敛到 <span class="m">x</span> 的意思只是 <span class="m">d(x<sub>n</sub>, x) → 0</span>。但判断收敛时，我们往往并不事先知道极限是谁：只要充分靠后的项彼此越来越近，就足以「锁定」某个极限。</p>
+<div class="def"><span class="label">定义（Cauchy 列）</span>对任意 <span class="m">ε &gt; 0</span>，存在 <span class="m">N</span>，当 <span class="m">m, n &gt; N</span> 时 <span class="m">d(x<sub>m</sub>, x<sub>n</sub>) &lt; ε</span>，称 <span class="m">(x<sub>n</sub>)</span> 为 Cauchy 列。任何收敛列都是 Cauchy 列；反过来不一定。</div>
+<div class="eq"><span class="tex" data-tex="x_n\\to x \\iff d(x_n,x)\\to 0;\\qquad \\text{完备}: \\text{每个 Cauchy 列都收敛}"></span></div>
+<p>有理数集 <span class="m">Q</span> 不完备：<span class="m">1, 1.4, 1.41, 1.414, …</span> 是把 <span class="m">√2</span> 逐位截断得到的有理数列，它是 Cauchy 列，但在 <span class="m">Q</span> 中没有极限（极限 <span class="m">√2</span> 不是有理数）。把这类「缺口」全部补上就得到实数 <span class="m">R</span>。类似地，平方可和数列空间</p>
+<div class="eq"><span class="tex" data-tex="\\ell^2=\\Big\\{(x_n):\\ \\sum_{n=1}^\\infty |x_n|^2&lt;\\infty\\Big\\},\\qquad \\|x\\|_{\\ell^2}=\\Big(\\sum_{n=1}^\\infty |x_n|^2\\Big)^{1/2}"></span></div>
+<p>也是完备的。完备的赋范空间叫 <strong>Banach 空间</strong>：<span class="m">R<sup>n</sup></span> 配任意范数、<span class="m">C[0,1]</span> 配 sup 范数、<span class="m">ℓ¹</span>、<span class="m">ℓ²</span> 都是；<span class="m">C[0,1]</span> 配 <span class="m">L¹</span> 范数不完备，它的完备化就是 <span class="m">L¹</span> 积分空间。</p>
+<p>下图给出三条单调递增、越走越慢的 Cauchy 列：<span class="m">a<sub>n</sub> = (1 + 1/n)<sup>n</sup> → e</span>，部分和 <span class="m">Σ 1/k² → π²/6</span>，以及 <span class="m">√2</span> 的十进制截断。拖动 <span class="m">n</span> 看前 <span class="m">n</span> 项以及尾项直径 <span class="m">sup<sub>m ≥ n</sub> |a<sub>m</sub> − a<sub>n</sub>|</span> 怎样趋近 0。</p>
+<div class="viz" data-viz="cauchy"></div>
+<div class="quiz" data-explain="Q 中 √2 的截断列是 Cauchy 列却不在 Q 中收敛；R、R² 与配 sup 范数的 C[0,1] 都是完备的 Banach 空间。">
+  <p class="q"><span class="mark">小测</span>下列哪个度量空间<strong>不完备</strong>？</p>
+  <div class="opts">
+    <button type="button" data-ok="1">有理数集 <span class="m">Q</span>（通常度量）</button>
+    <button type="button" data-ok="0"><span class="m">R</span></button>
+    <button type="button" data-ok="0"><span class="m">R²</span></button>
+    <button type="button" data-ok="0"><span class="m">C[0,1]</span> 配 sup 范数</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="cauchy"]'), { xmin: 0, xmax: 13, ymin: 1.4, ymax: 3 });
+    var p = v.plot;
+    var state = { tab: 0, n: 5 };
+    addTabs(v.ctrl, [
+      { label: '(1+1/n)ⁿ → e', value: 0 },
+      { label: 'Σ 1/k² → π²/6', value: 1 },
+      { label: '√2 截断', value: 2 }
+    ], 0, function(val){ state.tab = Number(val); draw(); });
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '项数 n', min: 1, max: 12, step: 1, value: 5, fmt: function(x){ return String(Math.round(x)); }, onInput: function(x){ state.n = Math.round(x); draw(); } });
+    function term(t, n){
+      if (t === 0) return Math.pow(1 + 1 / n, n);
+      if (t === 1){ var s = 0; for (var k = 1; k <= n; k++) s += 1 / (k * k); return s; }
+      var q = Math.pow(10, n);
+      return Math.floor(Math.sqrt(2) * q) / q;
+    }
+    function show(x){ return x.toFixed(6); }
+    function draw(){
+      var t = state.tab, n = state.n;
+      var L = t === 0 ? Math.E : (t === 1 ? Math.PI * Math.PI / 6 : Math.SQRT2);
+      var name = t === 0 ? 'a(n) = (1+1/n)ⁿ' : (t === 1 ? 'a(n) = Σ 1/k²（k=1..n）' : 'a(n) = √2 的第 n 位截断');
+      if (t === 0){ p.ymin = 1.4; p.ymax = 3.0; }
+      else if (t === 1){ p.ymin = 0.8; p.ymax = 1.8; }
+      else { p.ymin = 1.38; p.ymax = 1.44; }
+      var an = term(t, n);
+      var tail = L - an;
+      p.setDraw(function(){
+        p.hline(L, { color: '#3a5f8a', dash: [6, 4], width: 1.5 });
+        p.text(12.8, L, ' L', { color: '#3a5f8a', align: 'right', dy: -6, italic: false, size: 12 });
+        p.vline(n, { color: __rgba('--ink',.3), dash: [3, 3] });
+        var prev = null;
+        for (var k = 1; k <= n; k++){
+          var ak = term(t, k);
+          if (prev !== null) p.seg(k - 1, prev, k, ak, { color: __rgba('--curve',.45), width: 1.4 });
+          p.dot(k, ak, { color: k === n ? '#a04b2c' : __c('--curve','#2f6b4f'), r: k === n ? 4.5 : 3 });
+          prev = ak;
+        }
+        p.seg(n, 0, n, an, { color: 'rgba(160,75,44,.4)', dash: [3, 3] });
+        v.read.textContent = name + '   n = ' + n + '   aₙ = ' + show(an) + '   极限 L = ' + show(L) + '   尾项直径 ≈ ' + show(tail);
+      });
+    }
+    draw();
+  }
+});
+
+/* 5.5 Hilbert 空间与正交投影 */
+addSection({
+  id: '5-5', part: '五 · 泛函分析初步', title: 'Hilbert 空间与正交投影',
+  html: `
+<p>把完备性和内积合在一起，就得到泛函分析的主舞台。</p>
+<div class="def"><span class="label">定义（Hilbert 空间）</span>完备的内积空间称为 Hilbert 空间。例：<span class="m">R<sup>n</sup></span>、<span class="m">ℓ²</span>、<span class="m">L²[a,b]</span>（<span class="m">〈f,g〉 = ∫<sub>a</sub><sup>b</sup> f g dx</span>）。<span class="m">ℓ¹</span> 与配 sup 范数的 <span class="m">C[0,1]</span> 不是 Hilbert 空间：它们的内积不来自范数。</div>
+<div class="eq"><span class="tex" data-tex="\\|u+v\\|^2+\\|u-v\\|^2=2\\|u\\|^2+2\\|v\\|^2"></span> <span class="tag">平行四边形恒等式</span></div>
+<p>Hilbert 空间里，最优逼近问题有非常干净的答案。设 <span class="m">M</span> 是闭线性子空间（例如一条过原点的直线或一个平面），对任意 <span class="m">v</span>，存在唯一的 <span class="m">Pv ∈ M</span>，使</p>
+<div class="eq"><span class="tex" data-tex="\\|v-Pv\\|=\\min_{u\\in M}\\|v-u\\|,\\qquad v-Pv\\perp M"></span></div>
+<p>称 <span class="m">Pv</span> 为 <span class="m">v</span> 到 <span class="m">M</span> 的<strong>正交投影</strong>：残差 <span class="m">v − Pv</span> 与 <span class="m">M</span> 中每个向量正交。证明只要一行——对 <span class="m">u ∈ M</span> 与 <span class="m">t ∈ R</span>，</p>
+<div class="eq"><span class="tex" data-tex="\\|v-(Pv+tu)\\|^2=\\|v-Pv\\|^2+t^2\\|u\\|^2-2t\\langle v-Pv,u\\rangle"></span></div>
+<p>右边关于 <span class="m">t</span> 是二次函数，当 <span class="m">〈v−Pv, u〉 = 0</span> 时取最小值。<span class="m">M</span> 是无穷维时，把 <span class="m">M</span> 取成由一个正交系张成的闭子空间，投影就是傅里叶级数的部分和——这是第 4 部分幂级数展开的几何版本。</p>
+<div class="viz" data-viz="projection"></div>
+<p>拖动直线方向观察投影点的移动；再拖动试探点 <span class="m">w</span> 沿直线滑动，它与 <span class="m">v</span> 的距离永远不小于残差长度 <span class="m">‖v − Pv‖</span>。</p>
+<div class="quiz" data-explain="正交投影的特征正是残差与子空间 M 正交：v − P_M(v) ⊥ M。这是「最短距离」的一阶条件。">
+  <p class="q"><span class="mark">小测</span>正交投影 <span class="m">P<sub>M</sub>(v)</span> 满足下列哪条性质？</p>
+  <div class="opts">
+    <button type="button" data-ok="1"><span class="m">v − P<sub>M</sub>(v) ⊥ M</span></button>
+    <button type="button" data-ok="0"><span class="m">v − P<sub>M</sub>(v) ∈ M</span></button>
+    <button type="button" data-ok="0"><span class="m">P<sub>M</sub>(v) ⊥ M</span></button>
+    <button type="button" data-ok="0"><span class="m">v ∈ M</span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="projection"]'), { xmin: -2.8, xmax: 2.8, ymin: -2.8, ymax: 2.8 });
+    var p = v.plot;
+    var vx = 1.8, vy = 1.5;
+    var state = { phi: 35, tw: 0.5 };
+    var r1 = sliderRow(v.ctrl);
+    addSlider(r1, { label: '直线方向 φ（°）', min: 0, max: 180, step: 2, value: 35, fmt: function(x){ return String(Math.round(x)); }, onInput: function(x){ state.phi = x; draw(); } });
+    var r2 = sliderRow(v.ctrl);
+    addSlider(r2, { label: '试探点 w 的位置', min: -2.2, max: 2.2, step: 0.05, value: 0.5, onInput: function(x){ state.tw = x; draw(); } });
+    function draw(){
+      var ph = state.phi * Math.PI / 180;
+      var ux = Math.cos(ph), uy = Math.sin(ph);
+      var ts = vx * ux + vy * uy;
+      var px = ts * ux, py = ts * uy;
+      var distP = Math.sqrt((vx - px) * (vx - px) + (vy - py) * (vy - py));
+      var wx = state.tw * ux, wy = state.tw * uy;
+      var distW = Math.sqrt((vx - wx) * (vx - wx) + (vy - wy) * (vy - wy));
+      p.setDraw(function(){
+        p.seg(-3.4 * ux, -3.4 * uy, 3.4 * ux, 3.4 * uy, { color: __rgba('--ink',.4), width: 1.6 });
+        p.text(2.9 * ux, 2.9 * uy, ' M', { color: __rgba('--ink',.65), dx: 4, dy: -4, italic: false, size: 13 });
+        p.seg(0, 0, vx, vy, { color: __c('--curve','#2f6b4f'), width: 2.4 });
+        p.dot(vx, vy, { color: __c('--curve','#2f6b4f'), r: 4.5 });
+        p.text(vx, vy, ' v', { color: __c('--curve','#2f6b4f'), dx: 5, dy: -6, italic: false, size: 12 });
+        p.seg(vx, vy, px, py, { color: '#a04b2c', width: 1.8, dash: [5, 4] });
+        p.seg(0, 0, px, py, { color: '#a04b2c', width: 1.5 });
+        p.dot(px, py, { color: '#a04b2c', r: 4.5 });
+        p.text(px, py, ' Pv', { color: '#a04b2c', dx: 5, dy: 6, italic: false, size: 12 });
+        p.dot(wx, wy, { color: '#3a5f8a', r: 4 });
+        p.seg(vx, vy, wx, wy, { color: '#3a5f8a', width: 1.4, dash: [3, 3] });
+        p.text(wx, wy, ' w', { color: '#3a5f8a', dx: 4, dy: 10, italic: false, size: 12 });
+        v.read.textContent = 't* = ' + num(ts) + '   Pv = (' + num(px) + ', ' + num(py) + ')   ‖v − Pv‖ = ' + num(distP) + '   ‖v − w‖ = ' + num(distW) + (distW >= distP - 1e-9 ? '  ✓' : '');
+      });
+    }
+    draw();
+  }
+});
+
+/* 5.6 压缩映射原理 */
+addSection({
+  id: '5-6', part: '五 · 泛函分析初步', title: '压缩映射原理',
+  html: `
+<p>完备性最有用的一条推论，是不动点存在定理。</p>
+<div class="def"><span class="label">定义（压缩映射）</span>设 <span class="m">(X, d)</span> 完备，<span class="m">T : X → X</span>。若存在常数 <span class="m">q ∈ [0, 1)</span> 使 <span class="m">d(Tx, Ty) ≤ q·d(x, y)</span> 对一切 <span class="m">x, y</span> 成立，称 <span class="m">T</span> 为压缩映射，<span class="m">q</span> 为压缩系数。</div>
+<div class="eq"><span class="tex" data-tex="x_{n+1}=Tx_n,\\qquad d(x_n,x^*)\\le \\frac{q^n}{1-q}\\,d(x_1,x_0)"></span> <span class="tag">迭代与误差估计</span></div>
+<p><strong>Banach 不动点定理</strong>：完备度量空间上的压缩映射有且仅有一个不动点 <span class="m">x* = Tx*</span>，且从任意 <span class="m">x₀</span> 出发的迭代都收敛到它。证明只用三行：相邻两项的距离按 <span class="m">q<sup>n</sup></span> 衰减，故 <span class="m">(x<sub>n</sub>)</span> 是 Cauchy 列；完备性给出极限；<span class="m">T</span> 连续把极限传过去。上面的误差估计就是几何级数的余项，它顺便告诉我们迭代多少步能达到什么精度。</p>
+<p>这条定理把「解方程」变成「做迭代」：常微分方程的存在唯一性（Picard 迭代）、线性方程组的迭代解法、分形图形的自相似生成，本质上都是在找压缩映射的不动点。</p>
+<div class="viz" data-viz="contraction"></div>
+<p>下图取 <span class="m">T(x) = q cos x + 1</span>。因为 <span class="m">|T′(x)| = q|sin x| ≤ q &lt; 1</span>，它是 <span class="m">R</span> 上的压缩映射。从 <span class="m">x₀</span> 出发，在曲线与对角线之间画出「阶梯」：每走一步就是把当前 <span class="m">x</span> 送到曲线上的 <span class="m">T(x)</span>，再水平移到对角线。拖动 <span class="m">q</span> 看收敛快慢，拖动步数 <span class="m">n</span> 看前 <span class="m">n</span> 个落点。</p>
+<div class="quiz" data-explain="压缩映射在完备度量空间上恰有一个不动点，并且迭代从任何起点都收敛到它；唯一性来自：若 x ≠ y 都是不动点，则 d(x,y) ≤ q d(x,y) 迫使 d(x,y) = 0。">
+  <p class="q"><span class="mark">小测</span>完备度量空间上压缩映射 <span class="m">T</span> 的不动点个数是？</p>
+  <div class="opts">
+    <button type="button" data-ok="1">恰有一个</button>
+    <button type="button" data-ok="0">至少一个，可能多个</button>
+    <button type="button" data-ok="0">可以没有</button>
+    <button type="button" data-ok="0">无穷多个</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="contraction"]'), { xmin: -0.8, xmax: 3, ymin: -0.8, ymax: 2.8 });
+    var p = v.plot;
+    var state = { q: 0.7, x0: 0.2, n: 4 };
+    var r1 = sliderRow(v.ctrl);
+    addSlider(r1, { label: '压缩系数 q', min: 0.15, max: 0.92, step: 0.01, value: 0.7, onInput: function(x){ state.q = x; draw(); } });
+    var r2 = sliderRow(v.ctrl);
+    addSlider(r2, { label: '起点 x₀', min: -0.6, max: 2.6, step: 0.05, value: 0.2, onInput: function(x){ state.x0 = x; draw(); } });
+    var r3 = sliderRow(v.ctrl);
+    addSlider(r3, { label: '迭代步数 n', min: 0, max: 14, step: 1, value: 4, fmt: function(x){ return String(Math.round(x)); }, onInput: function(x){ state.n = Math.round(x); draw(); } });
+    function draw(){
+      var q = state.q, x0 = state.x0, n = state.n;
+      var f = function(x){ return q * Math.cos(x) + 1; };
+      var xs = [x0];
+      for (var k = 0; k < n; k++) xs.push(f(xs[xs.length - 1]));
+      var xf = 1.5;
+      for (var i = 0; i < 120; i++) xf = f(xf);
+      var xn = xs[xs.length - 1];
+      var bound = Math.pow(q, n) / (1 - q) * Math.abs(f(x0) - x0);
+      p.setDraw(function(){
+        p.seg(-0.8, -0.8, 3, 3, { color: '#3a5f8a', width: 1.5 });
+        p.text(2.75, 2.75, ' y = x', { color: '#3a5f8a', dx: 0, dy: -8, italic: false, size: 12 });
+        p.curve(f, { a: -0.6, b: 2.8, color: __c('--curve','#2f6b4f'), width: 2.2 });
+        for (var j = 0; j < xs.length - 1; j++){
+          p.seg(xs[j], xs[j], xs[j], xs[j + 1], { color: '#a04b2c', width: 1.6 });
+          p.seg(xs[j], xs[j + 1], xs[j + 1], xs[j + 1], { color: '#a04b2c', width: 1.6 });
+        }
+        for (var m = 0; m < xs.length; m++) p.dot(xs[m], xs[m], { color: __c('--ink','#17251f'), r: 3 });
+        p.dot(xf, xf, { color: __c('--accent','#f1d84a'), r: 5.5 });
+        p.dot(xf, xf, { color: __c('--ink','#17251f'), r: 2 });
+        p.text(xf, xf, ' x*', { color: __c('--ink','#17251f'), dx: 5, dy: -8, italic: false, size: 12 });
+        v.read.textContent = 'q = ' + num(q) + '   x(' + n + ') = ' + num(xn) + '   |x(' + n + ') − x*| = ' + num(Math.abs(xn - xf)) + '   理论界 qⁿ/(1−q)·|Tx₀−x₀| = ' + num(bound);
+      });
+    }
+    draw();
+  }
+});
+
+/* 5.7 有界线性算子与算子范数 */
+addSection({
+  id: '5-7', part: '五 · 泛函分析初步', title: '有界线性算子与算子范数',
+  html: `
+<p>泛函分析研究空间之间保持线性的映射。有限维时线性映射都能写成矩阵；无穷维时，线性映射可能是求导、积分、平移。</p>
+<div class="def"><span class="label">定义（有界线性算子）</span>设 <span class="m">T : X → Y</span> 是赋范空间之间的线性映射。若存在常数 <span class="m">C</span> 使 <span class="m">‖Tx‖ ≤ C‖x‖</span> 对一切 <span class="m">x</span> 成立，称 <span class="m">T</span> 有界；最小的这样的 <span class="m">C</span> 称为算子范数。</div>
+<div class="eq"><span class="tex" data-tex="\\|T\\|=\\sup_{x\\ne 0}\\frac{\\|Tx\\|}{\\|x\\|}=\\sup_{\\|x\\|\\le 1}\\|Tx\\|"></span> <span class="tag">算子范数</span></div>
+<p>线性映射有界 ⇔ 连续：把 <span class="m">ε-δ</span> 翻译过来就是 <span class="m">‖x − x₀‖ &lt; δ ⇒ ‖Tx − Tx₀‖ = ‖T(x − x₀)‖ &lt; ε</span>。有限维赋范空间上每个线性算子都有界；无穷维时不然。在 <span class="m">(C¹[0,1], ‖·‖<sub>∞</sub>)</span> 上，求导算子 <span class="m">D</span> 作用在 <span class="m">sin(nx)/n</span>（范数 <span class="m">1/n</span>）上得到 <span class="m">cos(nx)</span>（范数 1），所以 <span class="m">‖D‖ ≥ n</span> 对任意 <span class="m">n</span> 成立——无界。积分算子则相反：<span class="m">|∫₀ˣ f| ≤ ‖f‖<sub>∞</sub></span>，范数恰为 1。</p>
+<p>矩阵的算子范数依赖于向量范数：以 <span class="m">‖·‖₂</span> 计，单位圆经 <span class="m">A</span> 的像是椭圆，<span class="m">‖A‖₂</span> 就是椭圆最长的半轴，也叫 <span class="m">A</span> 的最大奇异值。拖动参数 <span class="m">t</span> 观察剪切矩阵把单位圆拉成椭圆。</p>
+<div class="viz" data-viz="opnorm"></div>
+<div class="quiz" data-explain="在 sup 范数下 ‖f′‖∞ 不能被 C‖f‖∞ 控制：取 f(x) = sin(nx)/n，‖f‖∞ = 1/n → 0 而 ‖f′‖∞ = 1，所以求导算子无界。其余三个算子范数都有限。">
+  <p class="q"><span class="mark">小测</span>在 sup 范数下，下列哪个线性算子<strong>无界</strong>？</p>
+  <div class="opts">
+    <button type="button" data-ok="1">求导 <span class="m">Df = f′</span></button>
+    <button type="button" data-ok="0">积分 <span class="m">If = ∫<sub>0</sub><sup>x</sup> f</span></button>
+    <button type="button" data-ok="0">恒等 <span class="m">If = f</span></button>
+    <button type="button" data-ok="0">乘法 <span class="m">Mf = xf</span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="opnorm"]'), { xmin: -4.5, xmax: 4.5, ymin: -2.8, ymax: 2.8 });
+    var p = v.plot;
+    var state = { t: 1 };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '剪切参数 t', min: -2, max: 2, step: 0.05, value: 1, onInput: function(x){ state.t = x; draw(); } });
+    function draw(){
+      var t = state.t;
+      var nrm = Math.sqrt((t * t + 2 + Math.sqrt(t * t * t * t + 4 * t * t)) / 2);
+      p.setDraw(function(){
+        var ctx = p.ctx, N = 200, i, a;
+        ctx.save();
+        p.clip();
+        // 单位圆（定义域）
+        ctx.beginPath();
+        for (i = 0; i <= N; i++){
+          a = i / N * Math.PI * 2;
+          var px = p.X(Math.cos(a)), py = p.Y(Math.sin(a));
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = __rgba('--ink',.45);
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // 像（椭圆）
+        ctx.beginPath();
+        for (i = 0; i <= N; i++){
+          a = i / N * Math.PI * 2;
+          var cx = Math.cos(a), sy = Math.sin(a);
+          var x2 = cx + t * sy, y2 = sy;
+          var qx = p.X(x2), qy = p.Y(y2);
+          if (i === 0) ctx.moveTo(qx, qy); else ctx.lineTo(qx, qy);
+        }
+        ctx.closePath();
+        ctx.fillStyle = __rgba('--curve', .16);
+        ctx.fill();
+        ctx.strokeStyle = __c('--curve', '#2f6b4f');
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.restore();
+        // 基向量像
+        p.seg(0, 0, 1, 0, { color: '#a04b2c', width: 2 });
+        p.dot(1, 0, { color: '#a04b2c', r: 4 });
+        p.text(1, 0, ' Ae₁', { color: '#a04b2c', dx: 4, dy: -6, italic: false, size: 12 });
+        p.seg(0, 0, t, 1, { color: '#3a5f8a', width: 2 });
+        p.dot(t, 1, { color: '#3a5f8a', r: 4 });
+        p.text(t, 1, ' Ae₂', { color: '#3a5f8a', dx: 4, dy: -6, italic: false, size: 12 });
+        v.read.textContent = 't = ' + num(t) + '   A = [[1, ' + num(t) + '], [0, 1]]   ‖A‖₂ = ' + num(nrm) + '（最大奇异值）   ‖Ae₂‖ = ' + num(Math.sqrt(1 + t * t));
+      });
+    }
+    draw();
+  }
+});
+
+/* 5.8 有界线性泛函、Hahn–Banach 与对偶空间 */
+addSection({
+  id: '5-8', part: '五 · 泛函分析初步', title: '有界线性泛函与对偶空间',
+  html: `
+<p>把值域取成一维数域（<span class="m">R</span> 或 <span class="m">C</span>），有界线性算子就叫做<strong>有界线性泛函</strong>。空间 <span class="m">X</span> 上全体有界线性泛函在算子范数下构成<strong>对偶空间</strong> <span class="m">X*</span>。</p>
+<div class="eq"><span class="tex" data-tex="\\|f\\|_{X^*}=\\sup_{\\|x\\|\\le 1}|f(x)|,\\qquad X^*=\\mathcal{B}(X,\\mathbb{K})"></span></div>
+<p><strong>Hahn–Banach 定理</strong>（陈述，证明用 Zorn 引理）：设 <span class="m">M</span> 是赋范空间 <span class="m">X</span> 的子空间，<span class="m">f</span> 是 <span class="m">M</span> 上的有界线性泛函，则存在 <span class="m">F ∈ X*</span> 使 <span class="m">F|<sub>M</sub> = f</span> 且 <span class="m">‖F‖ = ‖f‖</span>。也就是说，子空间上的线性泛函总能保范地扩张到全空间；它的几何形式是「超平面分离定理」：两个不相交的凸集可以被一张超平面分开。这条定理保证对偶空间足够大，能区分不同的点。</p>
+<p>Hilbert 空间的对偶是它自己：若 <span class="m">H</span> 是 Hilbert 空间，则每个 <span class="m">f ∈ H*</span> 都可唯一写成 <span class="m">f(x) = 〈x, y〉</span>，且 <span class="m">‖f‖ = ‖y‖</span>（Riesz 表示定理）。在 <span class="m">ℓ²</span> 上，「取第 <span class="m">n</span> 项」的泛函范数为 1；在 <span class="m">C[0,1]</span> 上，赋值泛函 <span class="m">f → f(1/2)</span> 的范数是 1，而 <span class="m">f → f′(1/2)</span> 不是有界的。</p>
+<p>下图把泛函 <span class="m">u = (cos θ, sin θ)</span> 的等值线 <span class="m">ℓ(x) = c</span>（即 <span class="m">〈u, x〉 = c</span>）画在单位圆上：当直线与圆相切时 <span class="m">c</span> 达到最大值 <span class="m">1 = ‖u‖</span>，切点正是 <span class="m">u</span>。这就是 <span class="m">H* ≅ H</span> 的几何内容。</p>
+<div class="viz" data-viz="functional"></div>
+<div class="quiz" data-explain="Riesz 表示定理：Hilbert 空间 H 上每个有界线性泛函 f 都存在唯一的 y ∈ H 使 f(x) = 〈x, y〉 对一切 x 成立，并且 ‖f‖ = ‖y‖。">
+  <p class="q"><span class="mark">小测</span>Hilbert 空间中每个有界线性泛函都可写成？</p>
+  <div class="opts">
+    <button type="button" data-ok="1"><span class="m">f(x) = 〈x, y〉</span>（某个 <span class="m">y</span>）</button>
+    <button type="button" data-ok="0"><span class="m">f(x) = ‖x‖</span></button>
+    <button type="button" data-ok="0">一个多项式</button>
+    <button type="button" data-ok="0"><span class="m">f(x) = lim x<sub>n</sub></span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="functional"]'), { xmin: -3.85, xmax: 3.85, ymin: -2.4, ymax: 2.4 });
+    var p = v.plot;
+    var state = { th: 40, c: 0.6 };
+    var r1 = sliderRow(v.ctrl);
+    addSlider(r1, { label: '法向方向 θ（°）', min: 0, max: 360, step: 2, value: 40, fmt: function(x){ return String(Math.round(x)); }, onInput: function(x){ state.th = x; draw(); } });
+    var r2 = sliderRow(v.ctrl);
+    addSlider(r2, { label: '等值线高度 c', min: -1.5, max: 1.5, step: 0.05, value: 0.6, onInput: function(x){ state.c = x; draw(); } });
+    function draw(){
+      var a = state.th * Math.PI / 180, c = state.c;
+      var ux = Math.cos(a), uy = Math.sin(a);
+      var dx = -uy, dy = ux;
+      p.setDraw(function(){
+        var ctx = p.ctx, N = 160, i, ang;
+        ctx.save();
+        p.clip();
+        ctx.beginPath();
+        for (i = 0; i <= N; i++){
+          ang = i / N * Math.PI * 2;
+          var qx = p.X(Math.cos(ang)), qy = p.Y(Math.sin(ang));
+          if (i === 0) ctx.moveTo(qx, qy); else ctx.lineTo(qx, qy);
+        }
+        ctx.closePath();
+        ctx.fillStyle = __rgba('--accent', .12);
+        ctx.fill();
+        ctx.strokeStyle = __c('--curve', '#2f6b4f');
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+        // 切线与当前等值线
+        p.seg(dx * 2.2, dy * 2.2, -dx * 2.2, -dy * 2.2, { color: __rgba('--ink',.18), width: 1.2, dash: [4, 4] });
+        p.seg(c * ux + dx * 2.2, c * uy + dy * 2.2, c * ux - dx * 2.2, c * uy - dy * 2.2, { color: '#a04b2c', width: 2 });
+        p.seg(0, 0, ux, uy, { color: '#3a5f8a', width: 2.2 });
+        p.dot(ux, uy, { color: '#3a5f8a', r: 4 });
+        p.text(ux, uy, ' u', { color: '#3a5f8a', dx: 5, dy: -6, italic: false, size: 12 });
+        p.dot(c * ux, c * uy, { color: '#a04b2c', r: 4 });
+        v.read.textContent = 'u = (' + num(ux) + ', ' + num(uy) + ')   c = ' + num(c) + '   等值线 〈u,x〉 = c   max‖x‖≤1 〈u,x〉 = 1（在 x = u 处取到）';
+      });
+    }
+    draw();
+  }
+});
+
+/* 5.9 紧性与有限维、无穷维的区别 */
+addSection({
+  id: '5-9', part: '五 · 泛函分析初步', title: '紧性与有限维、无穷维的区别',
+  html: `
+<p>有限维空间里，「有界闭集」等价于「紧集」（Heine–Borel）。紧集上的连续函数有最值、一致连续——这是微积分里最值定理的根基。到了无穷维，情况彻底改变。</p>
+<div class="def"><span class="label">定义（紧）</span>度量空间 X 的子集 K 紧，若每个开覆盖都有有限子覆盖；在度量空间中这等价于列紧：每个点列都有收敛子列，且极限仍在 K 内。</div>
+<p><strong>Riesz 引理</strong>：设 <span class="m">M</span> 是赋范空间 <span class="m">X</span> 的真闭子空间，则对任意 <span class="m">ε &gt; 0</span>，存在单位向量 <span class="m">x</span> 使 <span class="m">dist(x, M) ≥ 1 − ε</span>。不断取这样的向量，就得到一列彼此距离至少 <span class="m">1 − ε</span> 的点——它不可能有收敛子列。因此在无穷维赋范空间中，闭单位球永远不紧。</p>
+<div class="eq"><span class="tex" data-tex="\\text{有限维：闭有界}\\implies\\text{紧};\\qquad \\text{无穷维：}\\overline{B(0,1)} \\text{ 不紧}"></span></div>
+<p>那么无穷维时什么集合紧？在连续函数空间 <span class="m">C(K)</span>（<span class="m">K</span> 紧）里，<strong>Arzelà–Ascoli 定理</strong>给出完整答案：函数族 <span class="m">F</span> 相对紧，当且仅当它<strong>一致有界</strong>（存在 <span class="m">M</span> 使 <span class="m">|f| ≤ M</span> 对一切 <span class="m">f ∈ F</span>）且<strong>等度连续</strong>（对任意 <span class="m">ε &gt; 0</span> 有同一个 <span class="m">δ</span>，对所有 <span class="m">f ∈ F</span> 同时有效）。少了等度连续，就会有「无限陡」的函数堆在一起而没有收敛子列。这一定理是常微分方程 Peano 存在定理与紧算子理论的入口。</p>
+<p>看一条有界却不收敛的数列：<span class="m">x<sub>n</sub> = (−1)<sup>n</sup> + 1/n</span>。它有界，当然不收敛，却有一堆收敛子列——偶数项趋于 <span class="m">1</span>，奇数项趋于 <span class="m">−1</span>。拖动 <span class="m">n</span> 看前 <span class="m">n</span> 项的分布与两个聚点。</p>
+<div class="viz" data-viz="compact"></div>
+<div class="quiz" data-explain="Riesz 引理说明无穷维赋范空间中单位球面上可以取到彼此距离 ≥ 1 的点列，它没有收敛子列，所以闭单位球不紧；这正是与有限维的本质差别。">
+  <p class="q"><span class="mark">小测</span>在无穷维 Hilbert 空间中，闭单位球是？</p>
+  <div class="opts">
+    <button type="button" data-ok="1">不紧</button>
+    <button type="button" data-ok="0">紧</button>
+    <button type="button" data-ok="0">只在有界时紧</button>
+    <button type="button" data-ok="0">没有界</button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="compact"]'), { xmin: 0, xmax: 23, ymin: -1.6, ymax: 1.6 });
+    var p = v.plot;
+    var state = { n: 12 };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '项数 n', min: 2, max: 22, step: 1, value: 12, fmt: function(x){ return String(Math.round(x)); }, onInput: function(x){ state.n = Math.round(x); draw(); } });
+    function a(k){ return (k % 2 === 0 ? 1 : -1) + 1 / k; }
+    function draw(){
+      var n = state.n;
+      p.setDraw(function(){
+        p.hline(1, { color: '#3a5f8a', dash: [6, 4], width: 1.4 });
+        p.hline(-1, { color: '#a04b2c', dash: [6, 4], width: 1.4 });
+        p.text(22.6, 1, ' +1（偶子列）', { color: '#3a5f8a', align: 'right', dx: -4, dy: -6, italic: false, size: 12 });
+        p.text(22.6, -1, ' −1（奇子列）', { color: '#a04b2c', align: 'right', dx: -4, dy: 14, italic: false, size: 12 });
+        var prev = null;
+        for (var k = 1; k <= n; k++){
+          var y = a(k);
+          if (prev !== null) p.seg(k - 1, prev, k, y, { color: __rgba('--ink',.22), width: 1.2 });
+          var col = k % 2 === 0 ? '#3a5f8a' : '#a04b2c';
+          p.dot(k, y, { color: col, r: k === n ? 5 : 3.2 });
+          prev = y;
+        }
+        v.read.textContent = 'n = ' + n + '   x(' + n + ') = ' + num(a(n)) + '   有界（|x(n)| ≤ 2）却不收敛；取偶数项得收敛子列 → +1，取奇数项 → −1';
+      });
+    }
+    draw();
+  }
+});
+
+/* 5.10 谱与特征值：从矩阵到微分算子 */
+addSection({
+  id: '5-10', part: '五 · 泛函分析初步', title: '谱与特征值：从矩阵到微分算子',
+  html: `
+<p>线性代数里，方阵 <span class="m">A</span> 的特征值是满足 <span class="m">Ax = λx</span> 的 <span class="m">λ</span>；它们构成有限集合，而且对方阵来说「谱」与「特征值」是同一个东西。到了无穷维，这个等同破裂。</p>
+<div class="def"><span class="label">定义（谱）</span>设 <span class="m">T ∈ B(X)</span>。若 <span class="m">T − λI</span> 有有界逆，称 <span class="m">λ</span> 属于预解集 <span class="m">ρ(T)</span>；其余 <span class="m">λ</span> 组成<strong>谱</strong> <span class="m">σ(T)</span>。σ(T) 非空、紧，含于闭圆盘 <span class="m">|λ| ≤ ‖T‖</span>。</div>
+<p>谱里包含三类点：特征值（<span class="m">Tx = λx</span> 有非零解）；连续谱（<span class="m">λ</span> 不是特征值，<span class="m">T − λI</span> 单射但不映满，像稠密）；剩余谱。例如 <span class="m">ℓ²</span> 上的右移算子 <span class="m">S(x₁, x₂, …) = (0, x₁, x₂, …)</span>：<span class="m">‖S‖ = 1</span>，没有特征值，谱却是整个闭单位圆盘。</p>
+<p>对紧算子，谱要整齐得多：非零谱点都是有限重特征值，且唯一可能的聚点是 <span class="m">0</span>。最经典的例子是 <span class="m">[0,1]</span> 上带 Dirichlet 边界条件 <span class="m">u(0) = u(1) = 0</span> 的二阶微分算子 <span class="m">−d²/dx²</span>，它的特征问题是</p>
+<div class="eq"><span class="tex" data-tex="-u''=\\lambda u,\\qquad u(0)=u(1)=0"></span></div>
+<div class="eq"><span class="tex" data-tex="u_n(x)=\\sin(n\\pi x),\\qquad \\lambda_n=(n\\pi)^2,\\quad n=1,2,\\dots"></span></div>
+<p>这些正弦函数在 <span class="m">L²[0,1]</span> 上两两正交，构成完备正交系，任意 <span class="m">f ∈ L²[0,1]</span> 都可以展开成傅里叶正弦级数 <span class="m">f = Σ 〈f, e<sub>n</sub>〉 e<sub>n</sub></span>，其中 <span class="m">e<sub>n</sub> = √2 sin(nπx)</span>。这是第 4 部分幂级数展开的算子版本，也是<strong>谱定理</strong>最简单的样子：Hilbert 空间上的自伴紧算子都能被一组正交特征向量「对角化」，只是对角线上有可数多个数，且唯一可能的聚点是 <span class="m">0</span>。</p>
+<p>拖动 <span class="m">n</span> 观察第 <span class="m">n</span> 个特征函数：它在 <span class="m">(0,1)</span> 内有 <span class="m">n − 1</span> 个零点，振荡越来越快，而特征值 <span class="m">(nπ)²</span> 快速增长——这正是 <span class="m">−d²/dx²</span> 的预解算子是紧算子的原因。</p>
+<div class="viz" data-viz="spectrum"></div>
+<div class="quiz" data-explain="u_n(x) = sin(nπx) 满足 u(0) = u(1) = 0，且 −u_n'' = n²π² u_n，所以特征值是 (nπ)²，n = 1, 2, 3, …；它们按 n² 增长，趋于无穷。">
+  <p class="q"><span class="mark">小测</span><span class="m">−d²/dx²</span> 在 <span class="m">[0,1]</span> 上带 Dirichlet 边界条件的特征值是？</p>
+  <div class="opts">
+    <button type="button" data-ok="1"><span class="m">(nπ)²</span></button>
+    <button type="button" data-ok="0"><span class="m">n²</span></button>
+    <button type="button" data-ok="0"><span class="m">nπ</span></button>
+    <button type="button" data-ok="0"><span class="m">1/n²</span></button>
+  </div>
+  <p class="fb"></p>
+</div>
+`,
+  init: function(root){
+    var v = buildViz(root.querySelector('[data-viz="spectrum"]'), { xmin: -0.05, xmax: 1.05, ymin: -1.35, ymax: 1.35 });
+    var p = v.plot;
+    var state = { n: 1 };
+    var row = sliderRow(v.ctrl);
+    addSlider(row, { label: '特征函数序号 n', min: 1, max: 6, step: 1, value: 1, fmt: function(x){ return String(Math.round(x)); }, onInput: function(x){ state.n = Math.round(x); draw(); } });
+    function draw(){
+      var n = state.n;
+      p.setDraw(function(){
+        for (var k = 1; k <= 5; k++){
+          if (k === n) continue;
+          p.curve(function(x){ return Math.sin(k * Math.PI * x); }, { a: 0, b: 1, color: __rgba('--ink',.13), width: 1.4 });
+        }
+        p.curve(function(x){ return Math.sin(n * Math.PI * x); }, { a: 0, b: 1, color: __c('--curve','#2f6b4f'), width: 2.4 });
+        p.vline(0, { color: __rgba('--ink',.3), dash: [], width: 1 });
+        p.vline(1, { color: __rgba('--ink',.3), dash: [], width: 1 });
+        p.dot(0, 0, { color: '#3a5f8a', r: 3.5 });
+        p.dot(1, 0, { color: '#3a5f8a', r: 3.5 });
+        v.read.textContent = 'n = ' + n + '   u(x) = sin(' + n + 'πx)   零点 ' + (n - 1) + ' 个   特征值 λ = (nπ)² = ' + num(n * n * Math.PI * Math.PI);
+      });
+    }
+    draw();
+  }
+});

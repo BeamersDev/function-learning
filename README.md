@@ -6,7 +6,7 @@ React 19 + TypeScript + Vite，单文件打包（`vite-plugin-singlefile`），K
 
 ## 内容
 
-30 节，4 部分：
+40 节，5 部分：
 
 | 部分 | 节数 | 内容 |
 |---|---|---|
@@ -14,6 +14,7 @@ React 19 + TypeScript + Vite，单文件打包（`vite-plugin-singlefile`），K
 | 二 · 初等函数族 | 8 | 一次 · 二次 · 幂 · 指数 · 对数 · 三角 · 反三角 · 双曲 |
 | 三 · 数分衔接 | 9 | 极限与 ε-δ 直观 · 连续与间断点 · 导数与切线 · 单调性/极值/中值定理 · 二阶导数与凹凸 · 渐近线与函数作图 · 泰勒展开与近似 · 积分与面积（微积分基本定理）· 简单级数与收敛 |
 | 四 · 超越与微积分 | 5 | 求导法则与导数表 · 不定积分与换元法 · 定积分的性质与应用 · 超越函数与超越方程 · 增长速率比较 |
+| 五 · 泛函分析初步 | 10 | 从函数到映射（度量空间·开球·连续）· 赋范空间与范数 · 内积空间与 Cauchy–Schwarz 不等式 · 收敛、Cauchy 列与完备性 · Hilbert 空间与正交投影 · 压缩映射原理 · 有界线性算子与算子范数 · 有界线性泛函与对偶空间 · 紧性与有限维、无穷维的区别 · 谱与特征值：从矩阵到微分算子 |
 
 每节包含：讲解正文与公式（KaTeX）、Canvas 交互图（参数可拖）、可点开答案的小测。
 
@@ -26,7 +27,7 @@ src/App.tsx                路由：/ 与 /:sectionId → SectionPage
 src/components/Layout.tsx  侧栏（返回 study 首页 · 课程名 · 进度 · TOC · 清除进度）+ 移动端抽屉 + 主题按钮
 src/pages/SectionPage.tsx  节标题 .sec-head + dangerouslySetInnerHTML 正文 + init + pager
 src/engine.ts              绘图 / 滑块 / 小测绑定 / KaTeX 渲染 / 进度存储（原单文件版引擎）
-src/content/sections.ts    30 节内容（html 字符串 + canvas init）
+src/content/sections.ts    40 节内容（html 字符串 + canvas init）
 src/index.css              纸墨配色（浅/深）与全部版式
 scripts/inline-favicon.mjs 构建后把 favicon 内联成 data URI
 ```
