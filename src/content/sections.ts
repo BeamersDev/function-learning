@@ -594,7 +594,7 @@ addSection({
 <p>拖动三个参数，看顶点、对称轴与根怎样变化。红色虚线是对称轴，橙点是顶点。</p>
 <div class="viz" data-viz="quad"></div>
 <h3>判别式与零点</h3>
-<div class="eq"><span class="tex" data-tex="\\Delta = b^2-4ac\\;:\\quad \\Delta>0\\ \\text{两个不等实根};\\quad \\Delta=0\\ \\text{一个重根};\\quad \\Delta&lt;0\\ \\text{无实根}"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;\\Delta = b^2-4ac:\\\\ &amp;\\Delta&gt;0\\ \\text{两个不等实根};\\quad \\Delta=0\\ \\text{一个重根};\\quad \\Delta&lt;0\\ \\text{无实根} \\end{aligned}"></span></div>
 <p>求根公式 <span class="m">x = (−b ± √Δ) / (2a)</span> 是配方的直接结果。实际问题里，二次函数常用于描述抛体高度、面积最值和利润最大。</p>
 <div class="example">
   <span class="label">例 5</span>
@@ -723,7 +723,7 @@ addSection({
 <p>特别地，<span class="m">b = e ≈ 2.718</span> 时记 <span class="m">eˣ</span>，它在后来的导数与积分里拥有最干净的性质：<span class="m">(eˣ)′ = eˣ</span>。拖动底数 <span class="m">b</span> 和系数 <span class="m">a</span>。</p>
 <div class="viz" data-viz="exp"></div>
 <h3>指数运算律</h3>
-<div class="eq"><span class="tex" data-tex="b^x \\cdot b^y = b^{x+y},\\quad (b^x)^y = b^{xy},\\quad b^{-x} = \\frac{1}{b^x},\\quad b^0 = 1"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;b^x \\cdot b^y = b^{x+y},\\quad (b^x)^y = b^{xy},\\\\ &amp;b^{-x} = \\frac{1}{b^x},\\quad b^0 = 1 \\end{aligned}"></span></div>
 <p>还有「同底比较」：<span class="m">b &gt; 1</span> 时 <span class="m">b^x</span> 递增，所以 <span class="m">b^x₁ &lt; b^x₂ ⟺ x₁ &lt; x₂</span>；<span class="m">0 &lt; b &lt; 1</span> 时不等号反向。这是解指数不等式的依据。</p>
 <div class="quiz" data-explain="2ˣ 在 R 上严格递增，且 2³ = 8，所以 2ˣ > 8 等价于 x > 3。">
   <p class="q"><span class="mark">小测</span>不等式 <span class="m">2ˣ &gt; 8</span> 的解集是？</p>
@@ -774,7 +774,7 @@ addSection({
 <p>图中粗线是 <span class="m">a · log_b x</span>，细虚线是它的反函数 <span class="m">bˣ / a</span>，两者关于 <span class="m">y = x</span> 对称。</p>
 <div class="viz" data-viz="log"></div>
 <h3>对数运算律</h3>
-<div class="eq"><span class="tex" data-tex="\\log(xy) = \\log x + \\log y,\\quad \\log\\frac{x}{y} = \\log x - \\log y,\\quad \\log(x^k) = k\\log x"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;\\log(xy) = \\log x + \\log y,\\\\ &amp;\\log\\frac{x}{y} = \\log x - \\log y,\\quad \\log(x^k) = k\\log x \\end{aligned}"></span></div>
 <div class="eq"><span class="tex" data-tex="\\log_b x = \\frac{\\ln x}{\\ln b}"></span></div>
 <div class="note"><b>为什么它增长慢：</b>底数越大，<span class="m">bˣ</span> 涨得越快，反过来它的反函数 <span class="m">log_b x</span> 就压得越扁。所有对数函数的图像都过 <span class="m">(1, 0)</span>，因为 <span class="m">log_b 1 = 0</span>。</div>
 <div class="example">
@@ -836,7 +836,7 @@ addSection({
 <p>正弦的定义域是全体实数，值域是 <span class="m">[−|a|, |a|]</span>。黄带标出上下界，淡黄竖带标出一个完整周期。拖动三个参数看看。</p>
 <div class="viz" data-viz="trig"></div>
 <h3>和其余几个三角函数的关系</h3>
-<div class="eq"><span class="tex" data-tex="\\tan x = \\frac{\\sin x}{\\cos x},\\quad \\sec x = \\frac{1}{\\cos x},\\quad \\sin^2 x + \\cos^2 x = 1"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;\\tan x = \\frac{\\sin x}{\\cos x},\\quad \\sec x = \\frac{1}{\\cos x},\\\\ &amp;\\sin^2 x + \\cos^2 x = 1 \\end{aligned}"></span></div>
 <div class="example">
   <span class="label">例 7</span>
   求 <span class="m">f(x) = 2 sin(3x + π)</span> 的振幅、周期和最大值。
@@ -971,7 +971,7 @@ addSection({
   id: '2-8', part: '二 · 初等函数族', title: '双曲函数',
   html: `
 <p>双曲函数是用指数函数拼出来的「双曲线版三角函数」，定义非常直接：</p>
-<div class="eq"><span class="tex" data-tex="\\sinh x = \\frac{e^x-e^{-x}}{2},\\quad \\cosh x = \\frac{e^x+e^{-x}}{2},\\quad \\tanh x = \\frac{\\sinh x}{\\cosh x}"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;\\sinh x = \\frac{e^x-e^{-x}}{2},\\quad \\cosh x = \\frac{e^x+e^{-x}}{2},\\\\ &amp;\\tanh x = \\frac{\\sinh x}{\\cosh x} \\end{aligned}"></span></div>
 <ul>
   <li><span class="m">sinh x</span> 是奇函数，定义域全体实数，值域全体实数，单调递增。</li>
   <li><span class="m">cosh x</span> 是偶函数，值域 <span class="m">[1, +∞)</span>，最小值 <span class="m">1</span> 在 <span class="m">x = 0</span> 取到；它的图像就是悬挂的电线、悬索桥主缆的形状——悬链线。</li>
@@ -1043,7 +1043,7 @@ addSection({
 <p>函数 <span class="m">f(x)</span> 在 <span class="m">x → a</span> 时的极限是 <span class="m">L</span>，意思是：只要 <span class="m">x</span> 足够靠近 <span class="m">a</span>（但不必等于 <span class="m">a</span>），<span class="m">f(x)</span> 就可以任意接近 <span class="m">L</span>。写成</p>
 <div class="eq"><span class="tex" data-tex="\\lim_{x\\to a} f(x) = L"></span></div>
 <p>「任意接近」的严格翻译就是 <span class="m">ε-δ</span> 语言：</p>
-<div class="eq"><span class="tex" data-tex="\\forall\\,\\varepsilon>0,\\ \\exists\\,\\delta>0:\\quad 0&lt;|x-a|&lt;\\delta \\implies |f(x)-L|&lt;\\varepsilon"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;\\forall\\,\\varepsilon&gt;0,\\ \\exists\\,\\delta&gt;0:\\\\ &amp;0&lt;|x-a|&lt;\\delta \\implies |f(x)-L|&lt;\\varepsilon \\end{aligned}"></span></div>
 <div class="def"><span class="label">定义（极限）</span>设 f 在 a 的某去心邻域内有定义。若对任意 ε &gt; 0，都存在 δ &gt; 0，使得当 0 &lt; |x − a| &lt; δ 时总有 |f(x) − L| &lt; ε，则称 x → a 时 f(x) 的极限为 L，记作 <span class="m">lim<sub>x→a</sub> f(x) = L</span>。用逻辑符号写：<span class="m">∀ε &gt; 0, ∃δ &gt; 0, ∀x (0 &lt; |x − a| &lt; δ ⇒ |f(x) − L| &lt; ε)</span>。</div>
 <p>看经典例子 <span class="m">f(x) = (x² − 1)/(x − 1)</span>。它在 <span class="m">x = 1</span> 处没有定义，但对 <span class="m">x ≠ 1</span> 可以约分成 <span class="m">x + 1</span>，所以 <span class="m">x → 1</span> 时极限是 <span class="m">2</span>。下面拖动 <span class="m">ε</span>（高度带）与 <span class="m">δ</span>（宽度带）：只要宽度带足够窄，曲线在带内的部分就完全落在高度带里。</p>
 <div class="viz" data-viz="eps"></div>
@@ -1330,7 +1330,7 @@ addSection({
   html: `
 <p>导数的导数 <span class="m">f″(x)</span> 描述斜率自己的变化。它决定曲线的<strong>弯曲方向</strong>：</p>
 <div class="def"><span class="label">定义（凸函数）</span>若对区间 I 内任意两点 x₁, x₂ 及任意 t ∈ (0, 1) 都有 <span class="m">f(t x₁ + (1 − t) x₂) ≤ t f(x₁) + (1 − t) f(x₂)</span>，则称 f 在 I 上是<strong>凸函数</strong>（下凸）；不等号反向则称凹函数。二阶可导时：f″ &gt; 0 ⇒ 凸，f″ &lt; 0 ⇒ 凹。</div>
-<div class="eq"><span class="tex" data-tex="f''(x)>0 \\implies \\text{凸（下凸，开口向上）};\\quad f''(x)&lt;0 \\implies \\text{凹（上凸，开口向下）}"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;f''(x)&gt;0 \\implies \\text{凸（下凸，开口向上）},\\\\ &amp;f''(x)&lt;0 \\implies \\text{凹（上凸，开口向下）} \\end{aligned}"></span></div>
 <p>几何上很好记：<span class="m">f″ &gt; 0</span> 的区间里，曲线总在切线的<strong>上方</strong>；<span class="m">f″ &lt; 0</span> 时，曲线总在切线的<strong>下方</strong>。凹凸发生改变的点叫<strong>拐点</strong>。</p>
 <p>下图 <span class="m">f(x) = x³/3 − x</span> 的二阶导数是 <span class="m">f″(x) = 2x</span>：<span class="m">x &lt; 0</span> 时上凸（淡红底），<span class="m">x &gt; 0</span> 时下凸（淡绿底），<span class="m">x = 0</span> 是拐点。拖动 <span class="m">x₀</span> 看切线相对曲线的位置。</p>
 <div class="viz" data-viz="concave"></div>
@@ -1516,7 +1516,7 @@ addSection({
   html: `
 <p>把区间 <span class="m">[a, b]</span> 切成很多小段，每段用一个矩形近似曲边梯形的面积，再把它们加起来，就是<strong>黎曼和</strong>。切得越细，和越接近真实的面积：</p>
 <div class="def"><span class="label">定义（定积分·黎曼积分）</span>把 [a, b] 分成 n 个小区间，分点 a = x₀ &lt; x₁ &lt; ⋯ &lt; x<sub>n</sub> = b，记 Δx<sub>i</sub> = x<sub>i</sub> − x<sub>i−1</sub>，λ = max<sub>i</sub> Δx<sub>i</sub>，并在每个小区间上任取 ξ<sub>i</sub> ∈ [x<sub>i−1</sub>, x<sub>i</sub>]。若当 λ → 0 时黎曼和 Σ f(ξ<sub>i</sub>) Δx<sub>i</sub> 的极限存在、且与分法及 ξ<sub>i</sub> 的取法无关，则称 f 在 [a, b] 上<strong>可积</strong>，这个极限称为 f 在 [a, b] 上的<strong>定积分</strong>，记作 <span class="m">∫<sub>a</sub><sup>b</sup> f(x) dx = lim<sub>λ→0</sub> Σ<sub>i=1</sub><sup>n</sup> f(ξ<sub>i</sub>) Δx<sub>i</sub></span>。[a, b] 上的连续函数一定可积。</div>
-<div class="eq"><span class="tex" data-tex="\\int_a^b f(x)\\,dx = \\lim_{\\lambda\\to 0} \\sum_{i=1}^{n} f(\\xi_i)\\,\\Delta x_i,\\qquad \\lambda = \\max_i \\Delta x_i"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;\\int_a^b f(x)\\,dx = \\lim_{\\lambda\\to 0} \\sum_{i=1}^{n} f(\\xi_i)\\,\\Delta x_i,\\\\ &amp;\\lambda = \\max_i \\Delta x_i \\end{aligned}"></span></div>
 <p>而<strong>牛顿–莱布尼茨公式</strong>（微积分基本定理）把定积分和原函数连了起来：</p>
 <div class="def"><span class="label">定理（牛顿–莱布尼茨公式）</span>若 f 在闭区间 [a, b] 上连续，且 F 在 [a, b] 上满足 F′(x) = f(x)（F 是 f 的一个原函数），则 <span class="m">∫<sub>a</sub><sup>b</sup> f(x) dx = F(b) − F(a)</span>，也写作 <span class="m">[F(x)]<sub>a</sub><sup>b</sup></span>。它把「求面积」化成了「先找原函数、再作差」。</div>
 <div class="eq"><span class="tex" data-tex="\\int_a^b f(x)\\,dx = F(b) - F(a)"></span></div>
@@ -1902,11 +1902,11 @@ addSection({
   html: `
 <p>定积分 <span class="m">∫<sub>a</sub><sup>b</sup> f(x) dx</span> 是一个数，不是函数。它满足几条和求和完全一致的性质：</p>
 <div class="eq"><span class="tex" data-tex="\\int_a^b (\\alpha f + \\beta g)\\,dx = \\alpha\\int_a^b f\\,dx + \\beta\\int_a^b g\\,dx"></span></div>
-<div class="eq"><span class="tex" data-tex="\\int_a^b f\\,dx = \\int_a^c f\\,dx + \\int_c^b f\\,dx \\qquad \\int_a^b f\\,dx = -\\int_b^a f\\,dx"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;\\int_a^b f\\,dx = \\int_a^c f\\,dx + \\int_c^b f\\,dx,\\\\ &amp;\\int_a^b f\\,dx = -\\int_b^a f\\,dx \\end{aligned}"></span></div>
 <p>若在区间上 <span class="m">f(x) ≥ g(x)</span>，则 <span class="m">∫<sub>a</sub><sup>b</sup> f dx ≥ ∫<sub>a</sub><sup>b</sup> g dx</span>（比较性质）。这些性质都来自「矩形面积可以合并、可以取负号」。</p>
 <h3>应用一：净面积与总面积</h3>
 <p>曲线在 <span class="m">x</span> 轴下方时，黎曼和给出的「面积」是<strong>负的</strong>。因此定积分算的是<strong>有向面积</strong>（净面积）：</p>
-<div class="eq"><span class="tex" data-tex="\\text{净面积} = \\int_a^b f(x)\\,dx \\qquad \\text{总面积} = \\int_a^b |f(x)|\\,dx"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;\\text{净面积} = \\int_a^b f(x)\\,dx,\\\\ &amp;\\text{总面积} = \\int_a^b |f(x)|\\,dx \\end{aligned}"></span></div>
 <p>下图 <span class="m">f(x) = x² − a</span>，在 <span class="m">[−b, b]</span> 上：绿色是正的部分，红棕色是负的部分。拖动 <span class="m">a</span> 让曲线上下移，观察净面积怎样被正负抵消。</p>
 <div class="viz" data-viz="defint"></div>
 <h3>应用二：累积与微积分基本定理</h3>
@@ -2049,7 +2049,7 @@ addSection({
 <div class="eq"><span class="tex" data-tex="\\ln n \\ll n^a \\ll e^n"></span></div>
 <p>「≪」表示前者除以后者趋于 0。证明靠洛必达法则或泰勒展开：</p>
 <div class="eq"><span class="tex" data-tex="\\lim_{n\\to\\infty}\\frac{\\ln n}{n^a} = \\lim_{n\\to\\infty}\\frac{1/n}{a\\,n^{a-1}} = 0"></span></div>
-<div class="eq"><span class="tex" data-tex="e^n = 1 + n + \\frac{n^2}{2!} + \\cdots + \\frac{n^k}{k!} + \\cdots > \\frac{n^k}{k!} \\implies \\frac{n^a}{e^n} \\to 0"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} e^n &amp;= 1 + n + \\frac{n^2}{2!} + \\cdots + \\frac{n^k}{k!} + \\cdots\\\\ &amp;&gt; \\frac{n^k}{k!} \\implies \\frac{n^a}{e^n} \\to 0 \\end{aligned}"></span></div>
 <p>所以不管幂指数 <span class="m">a</span> 多大（哪怕 <span class="m">a = 100</span>），指数最终都会反超；而对数无论多少次方也追不上任何一个正幂。<strong>阶</strong>是相对的：这决定了算法复杂度里 <span class="m">O(n log n)</span> 与 <span class="m">O(n²)</span>、<span class="m">O(2<sup>n</sup>)</span> 的差别。</p>
 <p>下图纵轴用对数刻度 <span class="m">lg y</span>，这样才能把三个量级放在同一张图里。拖动 <span class="m">a</span> 改变幂函数的指数，拖动 <span class="m">n</span> 看三者在该点的实际取值与比值。</p>
 <div class="viz" data-viz="growth"></div>
@@ -2110,7 +2110,7 @@ addSection({
   id: '5-1', part: '五 · 泛函分析初步', title: '从函数到映射：度量空间、开球、连续',
   html: `
 <p>前面十几节里，函数是「把数变成数」的规则。数学分析往后走，输入和输出都会从数变成向量、数列甚至函数本身——这时需要一套能谈「靠近」和「距离」的语言。<strong>度量空间</strong>只保留一件东西：点与点之间的距离。</p>
-<div class="eq"><span class="tex" data-tex="d(x,y)\\ge 0,\\quad d(x,y)=0\\iff x=y,\\quad d(x,y)=d(y,x),\\quad d(x,z)\\le d(x,y)+d(y,z)"></span> <span class="tag">度量公理</span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;d(x,y)\\ge 0,\\quad d(x,y)=0\\iff x=y,\\\\ &amp;d(x,y)=d(y,x),\\quad d(x,z)\\le d(x,y)+d(y,z) \\end{aligned}"></span> <span class="tag">度量公理</span></div>
 <p>任何满足这四条的非负函数 <span class="m">d</span> 都把集合 <span class="m">X</span> 变成度量空间 <span class="m">(X, d)</span>。欧氏空间 <span class="m">R<sup>n</sup></span> 用 <span class="m">d(x,y) = ‖x − y‖</span>；函数空间 <span class="m">C[0,1]</span> 可以用一致距离 <span class="m">d(f,g) = sup<sub>t∈[0,1]</sub> |f(t) − g(t)|</span>。以 <span class="m">x</span> 为心、<span class="m">r</span> 为半径的<strong>开球</strong>是</p>
 <div class="eq"><span class="tex" data-tex="B(x,r)=\\{y\\in X:\\ d(x,y)&lt;r\\}"></span> <span class="tag">开球</span></div>
 <p>有了开球，「连续」就可以不写 <span class="m">ε-δ</span> 而说成：<span class="m">f</span> 在 <span class="m">x₀</span> 连续，当且仅当对任意 <span class="m">ε &gt; 0</span>，存在 <span class="m">δ &gt; 0</span> 使 <span class="m">f(B(x₀, δ)) ⊆ B(f(x₀), ε)</span>——定义域的球被整只送进值域的球里。</p>
@@ -2166,7 +2166,7 @@ addSection({
 <p>度量只管「远近」，不管加法与数乘。要在向量甚至函数空间里做线性代数，还需要一个量长度的东西——<strong>范数</strong>。</p>
 <div class="def"><span class="label">定义（范数）</span>设 X 是实线性空间。函数 ‖·‖ : X → [0, ∞) 若满足三条公理：(1) 正定 <span class="m">‖x‖ = 0 ⇔ x = 0</span>；(2) 齐次 <span class="m">‖λx‖ = |λ|‖x‖</span>；(3) 三角不等式 <span class="m">‖x + y‖ ≤ ‖x‖ + ‖y‖</span>，则称 X 为赋范空间，‖x‖ 是 x 的范数。</div>
 <p>范数自动给出度量 <span class="m">d(x,y) = ‖x − y‖</span>，所以赋范空间一定是度量空间。反过来，度量未必来自范数。最常见的范数族是在 <span class="m">R<sup>n</sup></span> 上：</p>
-<div class="eq"><span class="tex" data-tex="\\|x\\|_p=\\Big(\\sum_{i=1}^n |x_i|^p\\Big)^{1/p},\\quad p\\ge 1;\\qquad \\|x\\|_\\infty=\\max_{1\\le i\\le n}|x_i|"></span> <span class="tag">Lᵖ 与 L∞ 范数</span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;\\|x\\|_p=\\Big(\\sum_{i=1}^n |x_i|^p\\Big)^{1/p},\\quad p\\ge 1,\\\\ &amp;\\|x\\|_\\infty=\\max_{1\\le i\\le n}|x_i| \\end{aligned}"></span> <span class="tag">Lᵖ 与 L∞ 范数</span></div>
 <p>它们之间有 <span class="m">‖x‖<sub>∞</sub> ≤ ‖x‖<sub>1</sub> ≤ n‖x‖<sub>∞</sub></span>、<span class="m">‖x‖<sub>∞</sub> ≤ ‖x‖<sub>2</sub> ≤ √n·‖x‖<sub>∞</sub></span> 的等价关系，但单位球 <span class="m">B(0,1)</span> 的形状各不相同。下面切换 <span class="m">p</span> 并拖动半径来比较。</p>
 <div class="viz" data-viz="normball"></div>
 <p>为什么要求 <span class="m">p ≥ 1</span>？因为 <span class="m">p &lt; 1</span> 时三角不等式失效：<span class="m">p = 1/2</span> 时 <span class="m">(1,0)</span> 与 <span class="m">(0,1)</span> 的范数都是 1，但和的范数是 4 &gt; 2，单位球会变成凹的。这正是「范数」而不是「随便一种长度」的关键。</p>
@@ -2241,7 +2241,7 @@ addSection({
   html: `
 <p>范数告诉了我们长度，但还没告诉我们<strong>夹角</strong>。长度加上夹角，就是内积。</p>
 <div class="def"><span class="label">定义（内积）</span>实线性空间 X 上的内积是二元函数 <span class="m">〈·,·〉 : X × X → R</span>，满足：对第一个变量线性（双线性）；对称 <span class="m">〈u,v〉 = 〈v,u〉</span>；正定 <span class="m">〈x,x〉 ≥ 0</span>，且等号仅当 <span class="m">x = 0</span>。内积诱导范数 <span class="m">‖x‖ = √〈x,x〉</span>。</div>
-<div class="eq"><span class="tex" data-tex="\\langle u,v\\rangle = \\sum_{i=1}^n u_i v_i,\\qquad \\cos\\theta = \\frac{\\langle u,v\\rangle}{\\|u\\|\\,\\|v\\|}"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;\\langle u,v\\rangle = \\sum_{i=1}^n u_i v_i,\\\\ &amp;\\cos\\theta = \\frac{\\langle u,v\\rangle}{\\|u\\|\\,\\|v\\|} \\end{aligned}"></span></div>
 <p>要让它有意义，必须先证明 <span class="m">|cos θ| ≤ 1</span>，这就是 <strong>Cauchy–Schwarz 不等式</strong>：</p>
 <div class="eq"><span class="tex" data-tex="|\\langle u,v\\rangle|\\le \\|u\\|\\,\\|v\\|"></span> <span class="tag">Cauchy–Schwarz</span></div>
 <p>它是全部内积几何的起点：由此立刻得到三角不等式 <span class="m">‖u + v‖ ≤ ‖u‖ + ‖v‖</span>，以及内积范数特有的<strong>平行四边形恒等式</strong> <span class="m">‖u+v‖² + ‖u−v‖² = 2‖u‖² + 2‖v‖²</span>（用它可以判断一个范数是否来自内积，例如 sup 范数就不是）。</p>
@@ -2303,7 +2303,7 @@ addSection({
 <div class="def"><span class="label">定义（Cauchy 列）</span>对任意 <span class="m">ε &gt; 0</span>，存在 <span class="m">N</span>，当 <span class="m">m, n &gt; N</span> 时 <span class="m">d(x<sub>m</sub>, x<sub>n</sub>) &lt; ε</span>，称 <span class="m">(x<sub>n</sub>)</span> 为 Cauchy 列。任何收敛列都是 Cauchy 列；反过来不一定。</div>
 <div class="eq"><span class="tex" data-tex="x_n\\to x \\iff d(x_n,x)\\to 0;\\qquad \\text{完备}: \\text{每个 Cauchy 列都收敛}"></span></div>
 <p>有理数集 <span class="m">Q</span> 不完备：<span class="m">1, 1.4, 1.41, 1.414, …</span> 是把 <span class="m">√2</span> 逐位截断得到的有理数列，它是 Cauchy 列，但在 <span class="m">Q</span> 中没有极限（极限 <span class="m">√2</span> 不是有理数）。把这类「缺口」全部补上就得到实数 <span class="m">R</span>。类似地，平方可和数列空间</p>
-<div class="eq"><span class="tex" data-tex="\\ell^2=\\Big\\{(x_n):\\ \\sum_{n=1}^\\infty |x_n|^2&lt;\\infty\\Big\\},\\qquad \\|x\\|_{\\ell^2}=\\Big(\\sum_{n=1}^\\infty |x_n|^2\\Big)^{1/2}"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;\\ell^2=\\Big\\{(x_n):\\ \\sum_{n=1}^\\infty |x_n|^2&lt;\\infty\\Big\\},\\\\ &amp;\\|x\\|_{\\ell^2}=\\Big(\\sum_{n=1}^\\infty |x_n|^2\\Big)^{1/2} \\end{aligned}"></span></div>
 <p>也是完备的。完备的赋范空间叫 <strong>Banach 空间</strong>：<span class="m">R<sup>n</sup></span> 配任意范数、<span class="m">C[0,1]</span> 配 sup 范数、<span class="m">ℓ¹</span>、<span class="m">ℓ²</span> 都是；<span class="m">C[0,1]</span> 配 <span class="m">L¹</span> 范数不完备，它的完备化就是 <span class="m">L¹</span> 积分空间。</p>
 <p>下图给出三条单调递增、越走越慢的 Cauchy 列：<span class="m">a<sub>n</sub> = (1 + 1/n)<sup>n</sup> → e</span>，部分和 <span class="m">Σ 1/k² → π²/6</span>，以及 <span class="m">√2</span> 的十进制截断。拖动 <span class="m">n</span> 看前 <span class="m">n</span> 项以及尾项直径 <span class="m">sup<sub>m ≥ n</sub> |a<sub>m</sub> − a<sub>n</sub>|</span> 怎样趋近 0。</p>
 <div class="viz" data-viz="cauchy"></div>
@@ -2492,7 +2492,7 @@ addSection({
   html: `
 <p>泛函分析研究空间之间保持线性的映射。有限维时线性映射都能写成矩阵；无穷维时，线性映射可能是求导、积分、平移。</p>
 <div class="def"><span class="label">定义（有界线性算子）</span>设 <span class="m">T : X → Y</span> 是赋范空间之间的线性映射。若存在常数 <span class="m">C</span> 使 <span class="m">‖Tx‖ ≤ C‖x‖</span> 对一切 <span class="m">x</span> 成立，称 <span class="m">T</span> 有界；最小的这样的 <span class="m">C</span> 称为算子范数。</div>
-<div class="eq"><span class="tex" data-tex="\\|T\\|=\\sup_{x\\ne 0}\\frac{\\|Tx\\|}{\\|x\\|}=\\sup_{\\|x\\|\\le 1}\\|Tx\\|"></span> <span class="tag">算子范数</span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} \\|T\\|&amp;=\\sup_{x\\ne 0}\\frac{\\|Tx\\|}{\\|x\\|}\\\\ &amp;=\\sup_{\\|x\\|\\le 1}\\|Tx\\| \\end{aligned}"></span> <span class="tag">算子范数</span></div>
 <p>线性映射有界 ⇔ 连续：把 <span class="m">ε-δ</span> 翻译过来就是 <span class="m">‖x − x₀‖ &lt; δ ⇒ ‖Tx − Tx₀‖ = ‖T(x − x₀)‖ &lt; ε</span>。有限维赋范空间上每个线性算子都有界；无穷维时不然。在 <span class="m">(C¹[0,1], ‖·‖<sub>∞</sub>)</span> 上，求导算子 <span class="m">D</span> 作用在 <span class="m">sin(nx)/n</span>（范数 <span class="m">1/n</span>）上得到 <span class="m">cos(nx)</span>（范数 1），所以 <span class="m">‖D‖ ≥ n</span> 对任意 <span class="m">n</span> 成立——无界。积分算子则相反：<span class="m">|∫₀ˣ f| ≤ ‖f‖<sub>∞</sub></span>，范数恰为 1。</p>
 <p>矩阵的算子范数依赖于向量范数：以 <span class="m">‖·‖₂</span> 计，单位圆经 <span class="m">A</span> 的像是椭圆，<span class="m">‖A‖₂</span> 就是椭圆最长的半轴，也叫 <span class="m">A</span> 的最大奇异值。拖动参数 <span class="m">t</span> 观察剪切矩阵把单位圆拉成椭圆。</p>
 <div class="viz" data-viz="opnorm"></div>
@@ -2568,7 +2568,7 @@ addSection({
   id: '5-8', part: '五 · 泛函分析初步', title: '有界线性泛函与对偶空间',
   html: `
 <p>把值域取成一维数域（<span class="m">R</span> 或 <span class="m">C</span>），有界线性算子就叫做<strong>有界线性泛函</strong>。空间 <span class="m">X</span> 上全体有界线性泛函在算子范数下构成<strong>对偶空间</strong> <span class="m">X*</span>。</p>
-<div class="eq"><span class="tex" data-tex="\\|f\\|_{X^*}=\\sup_{\\|x\\|\\le 1}|f(x)|,\\qquad X^*=\\mathcal{B}(X,\\mathbb{K})"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;\\|f\\|_{X^*}=\\sup_{\\|x\\|\\le 1}|f(x)|,\\\\ &amp;X^*=\\mathcal{B}(X,\\mathbb{K}) \\end{aligned}"></span></div>
 <p><strong>Hahn–Banach 定理</strong>（陈述，证明用 Zorn 引理）：设 <span class="m">M</span> 是赋范空间 <span class="m">X</span> 的子空间，<span class="m">f</span> 是 <span class="m">M</span> 上的有界线性泛函，则存在 <span class="m">F ∈ X*</span> 使 <span class="m">F|<sub>M</sub> = f</span> 且 <span class="m">‖F‖ = ‖f‖</span>。也就是说，子空间上的线性泛函总能保范地扩张到全空间；它的几何形式是「超平面分离定理」：两个不相交的凸集可以被一张超平面分开。这条定理保证对偶空间足够大，能区分不同的点。</p>
 <p>Hilbert 空间的对偶是它自己：若 <span class="m">H</span> 是 Hilbert 空间，则每个 <span class="m">f ∈ H*</span> 都可唯一写成 <span class="m">f(x) = 〈x, y〉</span>，且 <span class="m">‖f‖ = ‖y‖</span>（Riesz 表示定理）。在 <span class="m">ℓ²</span> 上，「取第 <span class="m">n</span> 项」的泛函范数为 1；在 <span class="m">C[0,1]</span> 上，赋值泛函 <span class="m">f → f(1/2)</span> 的范数是 1，而 <span class="m">f → f′(1/2)</span> 不是有界的。</p>
 <p>下图把泛函 <span class="m">u = (cos θ, sin θ)</span> 的等值线 <span class="m">ℓ(x) = c</span>（即 <span class="m">〈u, x〉 = c</span>）画在单位圆上：当直线与圆相切时 <span class="m">c</span> 达到最大值 <span class="m">1 = ‖u‖</span>，切点正是 <span class="m">u</span>。这就是 <span class="m">H* ≅ H</span> 的几何内容。</p>
@@ -2634,7 +2634,7 @@ addSection({
 <p>有限维空间里，「有界闭集」等价于「紧集」（Heine–Borel）。紧集上的连续函数有最值、一致连续——这是微积分里最值定理的根基。到了无穷维，情况彻底改变。</p>
 <div class="def"><span class="label">定义（紧）</span>度量空间 X 的子集 K 紧，若每个开覆盖都有有限子覆盖；在度量空间中这等价于列紧：每个点列都有收敛子列，且极限仍在 K 内。</div>
 <p><strong>Riesz 引理</strong>：设 <span class="m">M</span> 是赋范空间 <span class="m">X</span> 的真闭子空间，则对任意 <span class="m">ε &gt; 0</span>，存在单位向量 <span class="m">x</span> 使 <span class="m">dist(x, M) ≥ 1 − ε</span>。不断取这样的向量，就得到一列彼此距离至少 <span class="m">1 − ε</span> 的点——它不可能有收敛子列。因此在无穷维赋范空间中，闭单位球永远不紧。</p>
-<div class="eq"><span class="tex" data-tex="\\text{有限维：闭有界}\\implies\\text{紧};\\qquad \\text{无穷维：}\\overline{B(0,1)} \\text{ 不紧}"></span></div>
+<div class="eq"><span class="tex" data-tex="\\begin{aligned} &amp;\\text{有限维：闭有界}\\implies\\text{紧};\\\\ &amp;\\text{无穷维：}\\overline{B(0,1)} \\text{ 不紧} \\end{aligned}"></span></div>
 <p>那么无穷维时什么集合紧？在连续函数空间 <span class="m">C(K)</span>（<span class="m">K</span> 紧）里，<strong>Arzelà–Ascoli 定理</strong>给出完整答案：函数族 <span class="m">F</span> 相对紧，当且仅当它<strong>一致有界</strong>（存在 <span class="m">M</span> 使 <span class="m">|f| ≤ M</span> 对一切 <span class="m">f ∈ F</span>）且<strong>等度连续</strong>（对任意 <span class="m">ε &gt; 0</span> 有同一个 <span class="m">δ</span>，对所有 <span class="m">f ∈ F</span> 同时有效）。少了等度连续，就会有「无限陡」的函数堆在一起而没有收敛子列。这一定理是常微分方程 Peano 存在定理与紧算子理论的入口。</p>
 <p>看一条有界却不收敛的数列：<span class="m">x<sub>n</sub> = (−1)<sup>n</sup> + 1/n</span>。它有界，当然不收敛，却有一堆收敛子列——偶数项趋于 <span class="m">1</span>，奇数项趋于 <span class="m">−1</span>。拖动 <span class="m">n</span> 看前 <span class="m">n</span> 项的分布与两个聚点。</p>
 <div class="viz" data-viz="compact"></div>

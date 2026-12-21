@@ -26,9 +26,6 @@ export default function Homepage() {
           <button type="button" className="home-btn" onClick={() => navigate('/' + first)}>
             开始学习
           </button>
-          <button type="button" className="home-link" onClick={() => navigate('/3-8')}>
-            跳到定积分与牛顿–莱布尼茨公式
-          </button>
         </div>
       </header>
 

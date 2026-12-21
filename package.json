@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/inline-favicon.mjs",
+    "build": "tsc -b && vite build && node scripts/inline-favicon.mjs && node scripts/strip-font-fallbacks.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },
